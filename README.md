@@ -1,18 +1,21 @@
-# SupportDesk — Customer Support & Onboarding Hub
+# SupportDesk — Customer Support & Operations Hub
 
-A lightweight, static Customer Support & Onboarding portal built with **`@tensorpass/aiconnect-elements`** (`<aiconnect-chat>`).
+A lightweight, static Customer Support & Operations workbench built with **`@tensorpass/aiconnect-elements`** (`<aiconnect-chat>`).
 
 ## Why I Built This
-While exploring AI Connect for customer-facing support workflows, I wanted to see how a helpdesk page can guide non-technical visitors *before* they connect an AI account—while giving L1 support agents a fast way to draft troubleshooting replies and clean L2 bug escalations.
+While exploring AI Connect for customer-facing support workflows, I wanted to build a practical helpdesk portal that guides visitors *before* they connect an AI account—while giving L1 support specialists fast tools for SLA triage, customer replies, and clean L2 bug escalations.
 
-## What's Inside
-- **Plain-Language Connection Guide:** Explains the difference between **AI Wallet** and **Direct OpenRouter Sign-In** so visitors know how their credentials stay private.
-- **Common Support Topic Prompts:** One-click sample prompts for onboarding/CSV issues, login/SSO troubleshooting, SLA updates, and configuration vs. bug replies.
-- **L1 → L2 Escalation Ticket Formatter:** Formats Account ID, OS/browser environment, severity, error code, and reproduction steps into a clean escalation block.
+## Features
+- **Light / Dark Theme & Tabbed Workspace:** Clean SaaS helpdesk layout with zero build steps.
+- **Plain-Language Connection Guide:** Explains **AI Wallet** vs. **Direct OpenRouter Sign-In** so visitors understand how their credentials stay private.
+- **Quick Support Prompts:** One-click prompts for onboarding/CSV issues, SSO login troubleshooting, SLA updates, and configuration vs. bug replies.
+- **SLA Priority Calculator:** Maps Customer Plan + Severity (P1–P3) to First Response Time, Target Resolution, and Escalation Path.
+- **Canned Support Replies:** Editable templates with `[Customer Name]` and `[Ticket #]` placeholders.
+- **L1 → L2 Escalation Formatter + Checklist:** Captures reproduction checks, Account ID, environment, and error details in one copy-ready summary.
 - **Embedded `<aiconnect-chat>` Assistant:** Zero-build Web Component integration via jsDelivr, ready for GitHub Pages.
 
 ## Running Locally
-Open `index.html` with any static server, for example:
+Serve the folder with any static server:
 
 ```bash
 npx serve .

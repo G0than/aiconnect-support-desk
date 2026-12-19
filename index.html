@@ -1,24 +1,48 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-theme="light">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>SupportDesk — Customer Support &amp; Onboarding Hub (AI Connect)</title>
+    <title>SupportDesk — Customer Support &amp; Operations Hub</title>
     <script
       src="https://cdn.jsdelivr.net/npm/@tensorpass/aiconnect-elements@0.1/dist/aiconnect-elements.js"
       defer
     ></script>
     <style>
       :root {
-        --bg: #f8fafc;
+        --bg: #f1f5f9;
         --surface: #ffffff;
+        --surface-alt: #f8fafc;
         --ink: #0f172a;
         --muted: #475569;
         --border: #e2e8f0;
-        --accent: #1d4ed8;
+        --accent: #2563eb;
         --accent-soft: #eff6ff;
-        --ok: #047857;
+        --ok: #059669;
         --ok-soft: #ecfdf5;
+        --warn: #d97706;
+        --warn-soft: #fffbeb;
+        --code-bg: #0f172a;
+        --code-ink: #e2e8f0;
+        --shadow: 0 1px 3px rgba(15, 23, 42, 0.06), 0 8px 24px rgba(15, 23, 42, 0.04);
+      }
+
+      [data-theme="dark"] {
+        --bg: #0b1120;
+        --surface: #111827;
+        --surface-alt: #1e293b;
+        --ink: #f1f5f9;
+        --muted: #94a3b8;
+        --border: #1f2937;
+        --accent: #60a5fa;
+        --accent-soft: rgba(59, 130, 246, 0.14);
+        --ok: #34d399;
+        --ok-soft: rgba(16, 185, 129, 0.14);
+        --warn: #fbbf24;
+        --warn-soft: rgba(245, 158, 11, 0.14);
+        --code-bg: #020617;
+        --code-ink: #e2e8f0;
+        --shadow: 0 1px 3px rgba(0, 0, 0, 0.4), 0 8px 24px rgba(0, 0, 0, 0.3);
       }
 
       * {
@@ -31,12 +55,13 @@
         color: var(--ink);
         font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
         line-height: 1.5;
+        transition: background 0.2s, color 0.2s;
       }
 
       .wrap {
-        max-width: 1120px;
+        max-width: 1180px;
         margin: 0 auto;
-        padding: 28px 20px 64px;
+        padding: 22px 20px 48px;
       }
 
       header {
@@ -45,69 +70,130 @@
         align-items: center;
         justify-content: space-between;
         gap: 12px;
-        margin-bottom: 24px;
-        padding-bottom: 18px;
-        border-bottom: 1px solid var(--border);
+        margin-bottom: 20px;
+        padding: 16px 20px;
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 14px;
+        box-shadow: var(--shadow);
       }
 
       .brand h1 {
         margin: 0;
-        font-size: clamp(24px, 3vw, 32px);
+        font-size: clamp(20px, 2.6vw, 26px);
         letter-spacing: -0.02em;
       }
 
       .brand p {
-        margin: 4px 0 0;
+        margin: 3px 0 0;
         color: var(--muted);
-        font-size: 15px;
+        font-size: 14px;
+      }
+
+      .header-actions {
+        display: flex;
+        align-items: center;
+        gap: 10px;
       }
 
       .badge {
         display: inline-flex;
         align-items: center;
         gap: 6px;
-        padding: 6px 12px;
+        padding: 5px 11px;
         border-radius: 999px;
         background: var(--ok-soft);
         color: var(--ok);
-        font-size: 13px;
+        font-size: 12.5px;
         font-weight: 600;
+      }
+
+      .dot {
+        width: 7px;
+        height: 7px;
+        border-radius: 50%;
+        background: var(--ok);
+      }
+
+      .theme-btn {
+        border: 1px solid var(--border);
+        background: var(--surface-alt);
+        color: var(--ink);
+        border-radius: 8px;
+        padding: 6px 11px;
+        font-size: 12.5px;
+        font-weight: 600;
+        cursor: pointer;
       }
 
       .grid {
         display: grid;
         grid-template-columns: 1.05fr 1.15fr;
-        gap: 22px;
+        gap: 20px;
         align-items: start;
       }
 
-      @media (max-width: 880px) {
+      @media (max-width: 900px) {
         .grid {
           grid-template-columns: 1fr;
         }
       }
 
-      .stack {
-        display: grid;
-        gap: 18px;
-      }
-
-      .card {
+      .panel {
         background: var(--surface);
         border: 1px solid var(--border);
         border-radius: 14px;
-        padding: 20px;
+        box-shadow: var(--shadow);
+        overflow: hidden;
       }
 
-      .card h2 {
-        margin: 0 0 8px;
-        font-size: 17px;
+      .tabs {
+        display: flex;
+        border-bottom: 1px solid var(--border);
+        background: var(--surface-alt);
       }
 
-      .card p {
-        margin: 0 0 12px;
+      .tab-btn {
+        flex: 1;
+        border: 0;
+        background: transparent;
         color: var(--muted);
-        font-size: 14px;
+        padding: 12px 10px;
+        font-size: 13.5px;
+        font-weight: 600;
+        cursor: pointer;
+        border-bottom: 2px solid transparent;
+        transition: color 0.15s, border-color 0.15s, background 0.15s;
+      }
+
+      .tab-btn.active {
+        color: var(--accent);
+        border-bottom-color: var(--accent);
+        background: var(--surface);
+      }
+
+      .tab-body {
+        padding: 18px 20px 20px;
+      }
+
+      .tab-pane {
+        display: none;
+        gap: 16px;
+      }
+
+      .tab-pane.active {
+        display: grid;
+      }
+
+      h2 {
+        margin: 0 0 6px;
+        font-size: 16px;
+      }
+
+      .sub {
+        margin: 0 0 10px;
+        color: var(--muted);
+        font-size: 13.5px;
       }
 
       .compare {
@@ -126,74 +212,72 @@
         border: 1px solid var(--border);
         border-radius: 10px;
         padding: 12px;
-        background: #fcfdff;
+        background: var(--surface-alt);
       }
 
       .pill-box strong {
         display: block;
         font-size: 13.5px;
         margin-bottom: 4px;
-        color: var(--ink);
       }
 
       .pill-box span {
-        font-size: 12.8px;
+        font-size: 12.6px;
         color: var(--muted);
         display: block;
       }
 
-      .topics {
+      .chips {
         display: flex;
         flex-wrap: wrap;
         gap: 8px;
       }
 
-      .topic-btn {
+      .chip-btn {
         border: 1px solid var(--border);
-        background: var(--surface);
+        background: var(--surface-alt);
         color: var(--ink);
         border-radius: 8px;
         padding: 7px 11px;
-        font-size: 13px;
+        font-size: 12.8px;
+        font-weight: 500;
         cursor: pointer;
-        transition: border-color 0.15s, background 0.15s;
       }
 
-      .topic-btn:hover,
-      .topic-btn.active {
+      .chip-btn.active {
         border-color: var(--accent);
         background: var(--accent-soft);
         color: var(--accent);
       }
 
-      .prompt-preview {
-        margin-top: 10px;
-        padding: 10px 12px;
-        border-radius: 8px;
-        background: var(--bg);
+      .preview-box {
+        padding: 11px 12px;
+        border-radius: 9px;
+        background: var(--surface-alt);
         border: 1px dashed var(--border);
         font-size: 13px;
-        color: var(--ink);
         display: flex;
         justify-content: space-between;
-        align-items: center;
+        align-items: flex-start;
         gap: 10px;
+        white-space: pre-wrap;
       }
 
-      .copy-btn {
+      .btn {
         flex-shrink: 0;
         border: 0;
         background: var(--accent);
         color: #fff;
-        border-radius: 6px;
-        padding: 6px 10px;
-        font-size: 12px;
+        border-radius: 7px;
+        padding: 7px 11px;
+        font-size: 12.5px;
         font-weight: 600;
         cursor: pointer;
       }
 
-      .form-grid {
+      .row-2 {
         display: grid;
+        grid-template-columns: 1fr 1fr;
         gap: 10px;
       }
 
@@ -215,26 +299,68 @@
         border: 1px solid var(--border);
         border-radius: 8px;
         color: var(--ink);
-        background: #fff;
+        background: var(--surface);
       }
 
       textarea {
         resize: vertical;
-        min-height: 64px;
+        min-height: 60px;
       }
 
-      .row-2 {
+      .sla-card {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 8px;
+        padding: 11px 12px;
+        border-radius: 10px;
+        background: var(--accent-soft);
+        border: 1px solid var(--border);
+      }
+
+      .sla-card div span {
+        display: block;
+        font-size: 11.5px;
+        color: var(--muted);
+        font-weight: 600;
+      }
+
+      .sla-card div strong {
+        font-size: 13.5px;
+        color: var(--ink);
+      }
+
+      .checklist {
         display: grid;
         grid-template-columns: 1fr 1fr;
-        gap: 10px;
+        gap: 7px 10px;
+      }
+
+      @media (max-width: 520px) {
+        .checklist {
+          grid-template-columns: 1fr;
+        }
+      }
+
+      .check-item {
+        display: flex;
+        align-items: center;
+        gap: 7px;
+        font-size: 12.8px;
+        color: var(--ink);
+        font-weight: 500;
+        cursor: pointer;
+      }
+
+      .check-item input {
+        width: auto;
+        margin: 0;
       }
 
       .output-box {
-        margin-top: 10px;
-        padding: 10px 12px;
-        border-radius: 8px;
-        background: #0f172a;
-        color: #e2e8f0;
+        padding: 11px 12px;
+        border-radius: 9px;
+        background: var(--code-bg);
+        color: var(--code-ink);
         font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
         font-size: 12px;
         white-space: pre-wrap;
@@ -245,14 +371,15 @@
         border: 1px solid var(--border);
         border-radius: 14px;
         padding: 16px;
+        box-shadow: var(--shadow);
       }
 
       .frame-notice {
         margin: 0 0 12px;
         padding: 10px 12px;
         border-radius: 8px;
-        background: var(--accent-soft);
-        color: var(--accent);
+        background: var(--warn-soft);
+        color: var(--warn);
         font-size: 13px;
       }
 
@@ -261,12 +388,12 @@
       }
 
       aiconnect-chat {
-        --aic-inline-height: 640px;
+        --aic-inline-height: 620px;
       }
 
       footer {
-        margin-top: 28px;
-        padding-top: 16px;
+        margin-top: 24px;
+        padding-top: 14px;
         border-top: 1px solid var(--border);
         font-size: 13px;
         color: var(--muted);
@@ -286,60 +413,133 @@
     <div class="wrap">
       <header>
         <div class="brand">
-          <h1>SupportDesk — Customer Support &amp; Onboarding Hub</h1>
+          <h1>SupportDesk — Customer Support &amp; Operations Hub</h1>
           <p>
-            Self-service helpdesk powered by your own AI account via TensorPass AI Connect. No server-side API keys required.
+            Self-service helpdesk &amp; L1 operations workbench powered by TensorPass AI Connect.
           </p>
         </div>
-        <span class="badge">BYOK &amp; Privacy-First</span>
+        <div class="header-actions">
+          <span class="badge"><span class="dot"></span>BYOK Privacy-First</span>
+          <button type="button" class="theme-btn" id="themeBtn">Dark Mode</button>
+        </div>
       </header>
 
       <div class="grid">
-        <div class="stack">
-          <section class="card">
-            <h2>Before You Ask: How Your AI Connection Works</h2>
-            <p>
-              New to AI Connect? Choose either option in the chat panel—your prompts are answered using your own AI account.
-            </p>
-            <div class="compare">
-              <div class="pill-box">
-                <strong>AI Wallet (Extension / App)</strong>
-                <span>Your keys stay inside your encrypted wallet. This helpdesk page never sees or stores your credentials.</span>
-              </div>
-              <div class="pill-box">
-                <strong>Direct OpenRouter Sign-In</strong>
-                <span>No extension needed. Your session key stays in your browser for this site and can be revoked anytime.</span>
-              </div>
-            </div>
-          </section>
+        <section class="panel">
+          <div class="tabs" role="tablist">
+            <button type="button" class="tab-btn active" data-tab="guide">Guide &amp; Topics</button>
+            <button type="button" class="tab-btn" data-tab="replies">Replies &amp; SLA</button>
+            <button type="button" class="tab-btn" data-tab="escalate">Escalate (L1 &rarr; L2)</button>
+          </div>
 
-          <section class="card">
-            <h2>Common Support Topics</h2>
-            <p>Pick a topic to copy a ready-to-send question into the AI assistant.</p>
-            <div class="topics" id="topics">
-              <button type="button" class="topic-btn active" data-prompt="My customer's onboarding CSV import is failing with duplicate email rows. What step-by-step checklist should I follow before escalating?">
-                Onboarding &amp; CSV
-              </button>
-              <button type="button" class="topic-btn" data-prompt="A user says they cannot log in after enabling SSO. How should I troubleshoot browser cache, cookies, and account permissions in plain English?">
-                Login &amp; SSO
-              </button>
-              <button type="button" class="topic-btn" data-prompt="An urgent ticket is 30 minutes from breaching its SLA and L2 engineering is busy. Draft a calm, transparent status update for the customer.">
-                SLA &amp; Escalation
-              </button>
-              <button type="button" class="topic-btn" data-prompt="A customer thinks a feature is broken, but it is a configuration toggle on their account. Write a polite response that guides them without blaming them.">
-                Config vs Bug
-              </button>
-            </div>
-            <div class="prompt-preview">
-              <span id="promptText"></span>
-              <button type="button" class="copy-btn" id="copyPromptBtn">Copy</button>
-            </div>
-          </section>
+          <div class="tab-body">
+            <div class="tab-pane active" id="tab-guide">
+              <div>
+                <h2>Before You Ask: How Your AI Connection Works</h2>
+                <p class="sub">
+                  Pick either sign-in option in the chat on the right. Your prompts run on your own AI account—no server key is shared.
+                </p>
+                <div class="compare">
+                  <div class="pill-box">
+                    <strong>AI Wallet (Extension / App)</strong>
+                    <span>Credentials stay inside your encrypted wallet vault. The site never sees or reads your key.</span>
+                  </div>
+                  <div class="pill-box">
+                    <strong>Direct OpenRouter Sign-In</strong>
+                    <span>No extension needed. Your session key stays in this browser tab's storage and can be revoked anytime.</span>
+                  </div>
+                </div>
+              </div>
 
-          <section class="card">
-            <h2>Escalation Ticket Formatter (L1 &rarr; L2)</h2>
-            <p>Generate a clean reproduction summary before escalating a bug to engineering.</p>
-            <form class="form-grid" id="ticketForm">
+              <div>
+                <h2>Quick Support Prompts</h2>
+                <p class="sub">Select a scenario and copy the prompt into SupportDesk Assistant.</p>
+                <div class="chips" id="topicChips">
+                  <button type="button" class="chip-btn active" data-prompt="My customer's onboarding CSV import is failing with duplicate email rows. What step-by-step checklist should I follow before escalating?">
+                    Onboarding &amp; CSV
+                  </button>
+                  <button type="button" class="chip-btn" data-prompt="A user cannot log in after enabling SSO. How should I troubleshoot browser cache, cookies, and account permissions in plain English?">
+                    Login &amp; SSO
+                  </button>
+                  <button type="button" class="chip-btn" data-prompt="An urgent ticket is 30 minutes from breaching its SLA while L2 engineering is busy. Draft a calm, transparent status update for the customer.">
+                    SLA &amp; Escalation
+                  </button>
+                  <button type="button" class="chip-btn" data-prompt="A customer insists a feature is broken, but it is a disabled workspace toggle. Write a polite response that guides them without blaming them.">
+                    Config vs Bug
+                  </button>
+                </div>
+                <div class="preview-box" style="margin-top: 10px;">
+                  <span id="promptText"></span>
+                  <button type="button" class="btn" id="copyPromptBtn">Copy</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="tab-pane" id="tab-replies">
+              <div>
+                <h2>SLA Priority Calculator</h2>
+                <p class="sub">Check response &amp; resolution targets before triaging incoming tickets.</p>
+                <div class="row-2" style="margin-bottom: 10px;">
+                  <label>
+                    Customer Plan
+                    <select id="planTier">
+                      <option value="Enterprise">Enterprise</option>
+                      <option value="Pro">Pro / Growth</option>
+                      <option value="Starter">Starter / Free</option>
+                    </select>
+                  </label>
+                  <label>
+                    Issue Severity
+                    <select id="slaSeverity">
+                      <option value="P1">P1 — Critical / Outage</option>
+                      <option value="P2" selected>P2 — Workflow Blocked</option>
+                      <option value="P3">P3 — General / How-To</option>
+                    </select>
+                  </label>
+                </div>
+                <div class="sla-card">
+                  <div><span>First Response</span><strong id="slaFrt">30 mins</strong></div>
+                  <div><span>Target Resolution</span><strong id="slaRes">4 hours</strong></div>
+                  <div><span>Escalation Path</span><strong id="slaOwner">L1 + On-Call L2</strong></div>
+                </div>
+              </div>
+
+              <div>
+                <h2>Canned Support Replies</h2>
+                <div class="row-2" style="margin-bottom: 8px;">
+                  <label>
+                    Customer Name
+                    <input type="text" id="custName" value="Alex" />
+                  </label>
+                  <label>
+                    Ticket #
+                    <input type="text" id="ticketNum" value="SUP-1042" />
+                  </label>
+                </div>
+                <div class="chips" id="replyChips" style="margin-bottom: 8px;">
+                  <button type="button" class="chip-btn active" data-tpl="onboarding">Delayed Onboarding</button>
+                  <button type="button" class="chip-btn" data-tpl="config">Config vs Bug</button>
+                  <button type="button" class="chip-btn" data-tpl="sla">SLA Update</button>
+                </div>
+                <div class="preview-box">
+                  <span id="replyPreview"></span>
+                  <button type="button" class="btn" id="copyReplyBtn">Copy</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="tab-pane" id="tab-escalate">
+              <div>
+                <h2>Pre-Escalation Checklist</h2>
+                <p class="sub">Verify these L1 checks before handing a ticket to L2/Engineering.</p>
+                <div class="checklist">
+                  <label class="check-item"><input type="checkbox" class="chk" value="Reproduced in clean/incognito browser" checked /> Reproduced in Incognito</label>
+                  <label class="check-item"><input type="checkbox" class="chk" value="Checked DevTools Console & Network tab" /> Checked Console / Network</label>
+                  <label class="check-item"><input type="checkbox" class="chk" value="Verified user role & permissions" /> Verified Permissions</label>
+                  <label class="check-item"><input type="checkbox" class="chk" value="Attached screenshot or HAR log" /> Attached Screenshot / HAR</label>
+                </div>
+              </div>
+
               <div class="row-2">
                 <label>
                   Account / User ID
@@ -368,13 +568,14 @@
                 Steps to Reproduce
                 <textarea id="repro" placeholder="1. Open Settings > Integrations&#10;2. Click Sync CRM&#10;3. Observe 401 error in Network tab"></textarea>
               </label>
-            </form>
-            <div class="output-box" id="ticketPreview"></div>
-            <div style="margin-top: 8px; display: flex; justify-content: flex-end;">
-              <button type="button" class="copy-btn" id="copyTicketBtn">Copy Escalation Summary</button>
+
+              <div class="output-box" id="ticketPreview"></div>
+              <div style="display: flex; justify-content: flex-end;">
+                <button type="button" class="btn" id="copyTicketBtn">Copy Escalation Summary</button>
+              </div>
             </div>
-          </section>
-        </div>
+          </div>
+        </section>
 
         <section class="chat-card">
           <p class="frame-notice" hidden>
@@ -405,32 +606,111 @@
         document.querySelector('.frame-notice').hidden = false;
       }
 
-      const topicButtons = document.querySelectorAll('.topic-btn');
-      const promptTextEl = document.getElementById('promptText');
-      const copyPromptBtn = document.getElementById('copyPromptBtn');
+      const themeBtn = document.getElementById('themeBtn');
+      themeBtn.addEventListener('click', () => {
+        const root = document.documentElement;
+        const next = root.dataset.theme === 'dark' ? 'light' : 'dark';
+        root.dataset.theme = next;
+        themeBtn.textContent = next === 'dark' ? 'Light Mode' : 'Dark Mode';
+      });
 
-      function setActiveTopic(btn) {
-        topicButtons.forEach((b) => b.classList.remove('active'));
+      const tabBtns = document.querySelectorAll('.tab-btn');
+      const tabPanes = document.querySelectorAll('.tab-pane');
+      tabBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          tabBtns.forEach((b) => b.classList.remove('active'));
+          tabPanes.forEach((p) => p.classList.remove('active'));
+          btn.classList.add('active');
+          document.getElementById('tab-' + btn.dataset.tab).classList.add('active');
+        });
+      });
+
+      function bindCopy(btnId, getText, defaultLabel) {
+        const btn = document.getElementById(btnId);
+        btn.addEventListener('click', async () => {
+          await navigator.clipboard.writeText(getText());
+          btn.textContent = 'Copied!';
+          setTimeout(() => {
+            btn.textContent = defaultLabel;
+          }, 1500);
+        });
+      }
+
+      const topicBtns = document.querySelectorAll('#topicChips .chip-btn');
+      const promptTextEl = document.getElementById('promptText');
+      function setTopic(btn) {
+        topicBtns.forEach((b) => b.classList.remove('active'));
         btn.classList.add('active');
         promptTextEl.textContent = btn.dataset.prompt;
       }
+      topicBtns.forEach((btn) => btn.addEventListener('click', () => setTopic(btn)));
+      setTopic(topicBtns[0]);
+      bindCopy('copyPromptBtn', () => promptTextEl.textContent, 'Copy');
 
-      topicButtons.forEach((btn) => {
-        btn.addEventListener('click', () => setActiveTopic(btn));
+      const slaMatrix = {
+        Enterprise: {
+          P1: ['15 mins', '2 hours', 'L1 + On-Call L2 + CSM'],
+          P2: ['30 mins', '4 hours', 'L1 + L2 Queue'],
+          P3: ['2 hours', '1 business day', 'L1 Support'],
+        },
+        Pro: {
+          P1: ['30 mins', '4 hours', 'L1 + On-Call L2'],
+          P2: ['2 hours', '8 hours', 'L1 + L2 Queue'],
+          P3: ['4 hours', '2 business days', 'L1 Support'],
+        },
+        Starter: {
+          P1: ['2 hours', '8 hours', 'L1 + L2 Queue'],
+          P2: ['4 hours', '1 business day', 'L1 Support'],
+          P3: ['1 business day', '3 business days', 'L1 Support'],
+        },
+      };
+
+      function updateSla() {
+        const plan = document.getElementById('planTier').value;
+        const sev = document.getElementById('slaSeverity').value;
+        const [frt, res, owner] = slaMatrix[plan][sev];
+        document.getElementById('slaFrt').textContent = frt;
+        document.getElementById('slaRes').textContent = res;
+        document.getElementById('slaOwner').textContent = owner;
+      }
+      document.getElementById('planTier').addEventListener('change', updateSla);
+      document.getElementById('slaSeverity').addEventListener('change', updateSla);
+      updateSla();
+
+      const replyBtns = document.querySelectorAll('#replyChips .chip-btn');
+      const replyPreview = document.getElementById('replyPreview');
+      let activeTpl = 'onboarding';
+
+      const templates = {
+        onboarding: (name, ticket) =>
+          `Hi ${name},\n\nThanks for reaching out on ticket ${ticket}. I reviewed your onboarding setup and noticed a small formatting mismatch in the import file. Here is how to fix it in two quick steps:\n1. Export the sheet as UTF-8 CSV.\n2. Confirm no duplicate email rows remain, then re-upload.\n\nLet me know once you try that—I'll keep this ticket open until it goes through.`,
+        config: (name, ticket) =>
+          `Hi ${name},\n\nI checked your workspace for ticket ${ticket}. Good news—everything on the backend is healthy; the sync toggle under Settings > Integrations was simply turned off after the last update.\n\nPlease switch it back on and click "Test Connection." If anything still looks off, reply with a screenshot and I'll jump right in.`,
+        sla: (name, ticket) =>
+          `Hi ${name},\n\nQuick update on ${ticket}: our engineering team is actively investigating the root cause using the reproduction steps we captured. While they work on the permanent fix, you can continue using the CSV export workaround so your team isn't blocked.\n\nI'll send you our next update within 2 hours.`,
+      };
+
+      function updateReply() {
+        const name = document.getElementById('custName').value.trim() || 'there';
+        const ticket = document.getElementById('ticketNum').value.trim() || '#0000';
+        replyPreview.textContent = templates[activeTpl](name, ticket);
+      }
+
+      replyBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          replyBtns.forEach((b) => b.classList.remove('active'));
+          btn.classList.add('active');
+          activeTpl = btn.dataset.tpl;
+          updateReply();
+        });
       });
-      setActiveTopic(topicButtons[0]);
+      document.getElementById('custName').addEventListener('input', updateReply);
+      document.getElementById('ticketNum').addEventListener('input', updateReply);
+      updateReply();
+      bindCopy('copyReplyBtn', () => replyPreview.textContent, 'Copy');
 
-      copyPromptBtn.addEventListener('click', async () => {
-        await navigator.clipboard.writeText(promptTextEl.textContent);
-        copyPromptBtn.textContent = 'Copied!';
-        setTimeout(() => {
-          copyPromptBtn.textContent = 'Copy';
-        }, 1500);
-      });
-
-      const fields = ['acctId', 'env', 'severity', 'errCode', 'repro'];
+      const ticketFields = ['acctId', 'env', 'severity', 'errCode', 'repro'];
       const previewEl = document.getElementById('ticketPreview');
-      const copyTicketBtn = document.getElementById('copyTicketBtn');
 
       function updateTicketPreview() {
         const acct = document.getElementById('acctId').value.trim() || 'N/A';
@@ -438,6 +718,7 @@
         const sev = document.getElementById('severity').value;
         const err = document.getElementById('errCode').value.trim() || 'N/A';
         const repro = document.getElementById('repro').value.trim() || '1. ...\n2. ...';
+        const checks = Array.from(document.querySelectorAll('.chk:checked')).map((c) => `- [x] ${c.value}`);
 
         previewEl.textContent = [
           `[ESCALATION SUMMARY]`,
@@ -446,21 +727,14 @@
           `Environment: ${env}`,
           `Error: ${err}`,
           `Steps to Reproduce:\n${repro}`,
+          checks.length ? `L1 Checks Completed:\n${checks.join('\n')}` : `L1 Checks Completed: None selected`,
         ].join('\n');
       }
 
-      fields.forEach((id) => {
-        document.getElementById(id).addEventListener('input', updateTicketPreview);
-      });
+      ticketFields.forEach((id) => document.getElementById(id).addEventListener('input', updateTicketPreview));
+      document.querySelectorAll('.chk').forEach((chk) => chk.addEventListener('change', updateTicketPreview));
       updateTicketPreview();
-
-      copyTicketBtn.addEventListener('click', async () => {
-        await navigator.clipboard.writeText(previewEl.textContent);
-        copyTicketBtn.textContent = 'Copied!';
-        setTimeout(() => {
-          copyTicketBtn.textContent = 'Copy Escalation Summary';
-        }, 1500);
-      });
+      bindCopy('copyTicketBtn', () => previewEl.textContent, 'Copy Escalation Summary');
     </script>
   </body>
 </html>
