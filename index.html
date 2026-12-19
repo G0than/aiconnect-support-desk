@@ -4,6 +4,16 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>SupportDesk — Customer Support &amp; Operations Hub</title>
+
+    <!-- 3D workbench: pinned Three.js via CDN, no build step required -->
+    <script type="importmap">
+      {
+        "imports": {
+          "three": "https://cdn.jsdelivr.net/npm/three@0.160.1/build/three.module.js"
+        }
+      }
+    </script>
+
     <script
       src="https://cdn.jsdelivr.net/npm/@tensorpass/aiconnect-elements@0.1/dist/aiconnect-elements.js"
       defer
@@ -407,9 +417,173 @@
         color: var(--accent);
         text-decoration: none;
       }
+
+      /* ---- Ticket queue ---- */
+      .ops-strip {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 10px;
+        margin-bottom: 12px;
+      }
+
+      .op-stat {
+        border: 1px solid var(--border);
+        border-radius: 10px;
+        padding: 9px 11px;
+        background: var(--surface-alt);
+      }
+
+      .op-stat strong {
+        display: block;
+        font-size: 19px;
+        line-height: 1.15;
+      }
+
+      .op-stat span {
+        font-size: 11.5px;
+        color: var(--muted);
+      }
+
+      .filters {
+        display: flex;
+        gap: 7px;
+        flex-wrap: wrap;
+        margin-bottom: 10px;
+      }
+
+      .queue {
+        display: grid;
+        gap: 8px;
+        max-height: 330px;
+        overflow: auto;
+        padding-right: 2px;
+      }
+
+      .ticket-card {
+        width: 100%;
+        display: grid;
+        grid-template-columns: 1fr auto;
+        gap: 8px;
+        align-items: center;
+        border: 1px solid var(--border);
+        border-left: 3px solid var(--accent);
+        border-radius: 9px;
+        padding: 9px 11px;
+        background: var(--surface-alt);
+        color: var(--ink);
+        font: inherit;
+        text-align: left;
+        cursor: pointer;
+        transition: border-color 0.15s, transform 0.15s;
+      }
+
+      .ticket-card:hover {
+        border-color: var(--accent);
+        transform: translateX(2px);
+      }
+
+      .t-title {
+        font-size: 13px;
+        font-weight: 600;
+      }
+
+      .t-meta {
+        font-size: 11.5px;
+        color: var(--muted);
+        margin-top: 2px;
+      }
+
+      .prio {
+        font-size: 11px;
+        font-weight: 700;
+        border-radius: 999px;
+        padding: 3px 9px;
+        white-space: nowrap;
+      }
+
+      .prio.p1 { background: #fee2e2; color: #b91c1c; }
+      .prio.p2 { background: #fef3c7; color: #b45309; }
+      .prio.p3 { background: #dcfce7; color: #15803d; }
+
+      .t-note {
+        margin: 9px 0 0;
+        font-size: 11.5px;
+        color: var(--muted);
+      }
+
+      /* ---- 3D workbench ---- */
+      #scene3d {
+        position: fixed;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        z-index: 0;
+        pointer-events: none;
+        opacity: 0;
+        transition: opacity 0.6s ease;
+      }
+
+      body.three-ready #scene3d {
+        opacity: 1;
+      }
+
+      body.no3d #scene3d {
+        opacity: 0;
+      }
+
+      .wrap {
+        position: relative;
+        z-index: 1;
+      }
+
+      header,
+      .panel,
+      .chat-card {
+        transform: perspective(1400px) rotateX(1.4deg);
+        transform-style: preserve-3d;
+        transition: transform 0.25s ease, box-shadow 0.25s ease;
+        background: color-mix(in srgb, var(--surface) 90%, transparent);
+        backdrop-filter: blur(6px);
+      }
+
+      header:hover,
+      .panel:hover,
+      .chat-card:hover {
+        transform: perspective(1400px) rotateX(0deg) translateY(-3px);
+        box-shadow: 0 12px 36px rgba(15, 23, 42, 0.14);
+      }
+
+      body.no3d header,
+      body.no3d .panel,
+      body.no3d .chat-card {
+        transform: none;
+        background: var(--surface);
+        backdrop-filter: none;
+      }
+
+      .view3d-btn {
+        border: 1px solid var(--border);
+        background: var(--accent-soft);
+        color: var(--accent);
+        border-radius: 8px;
+        padding: 6px 11px;
+        font-size: 12.5px;
+        font-weight: 600;
+        cursor: pointer;
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        header,
+        .panel,
+        .chat-card {
+          transform: none !important;
+          transition: none;
+        }
+      }
     </style>
   </head>
   <body>
+    <canvas id="scene3d" aria-hidden="true"></canvas>
     <div class="wrap">
       <header>
         <div class="brand">
@@ -420,6 +594,7 @@
         </div>
         <div class="header-actions">
           <span class="badge"><span class="dot"></span>BYOK Privacy-First</span>
+          <button type="button" class="view3d-btn" id="view3dBtn" aria-pressed="true">3D View: On</button>
           <button type="button" class="theme-btn" id="themeBtn">Dark Mode</button>
         </div>
       </header>
@@ -427,12 +602,29 @@
       <div class="grid">
         <section class="panel">
           <div class="tabs" role="tablist">
+            <button type="button" class="tab-btn" data-tab="queue">Ticket Queue</button>
             <button type="button" class="tab-btn active" data-tab="guide">Guide &amp; Topics</button>
             <button type="button" class="tab-btn" data-tab="replies">Replies &amp; SLA</button>
             <button type="button" class="tab-btn" data-tab="escalate">Escalate (L1 &rarr; L2)</button>
           </div>
 
           <div class="tab-body">
+            <div class="tab-pane" id="tab-queue">
+              <div>
+                <h2>L1 Ticket Queue</h2>
+                <p class="sub">Sample tickets for triage practice. Select one to open it in the escalation formatter.</p>
+                <div class="ops-strip" id="opsStrip"></div>
+                <div class="filters" id="queueFilters">
+                  <button type="button" class="chip-btn active" data-filter="all">All</button>
+                  <button type="button" class="chip-btn" data-filter="P1">P1 only</button>
+                  <button type="button" class="chip-btn" data-filter="P2">P2 only</button>
+                  <button type="button" class="chip-btn" data-filter="unassigned">Unassigned</button>
+                </div>
+                <div class="queue" id="ticketQueue"></div>
+                <p class="t-note">Fictional demo data only — no customer information is used.</p>
+              </div>
+            </div>
+
             <div class="tab-pane active" id="tab-guide">
               <div>
                 <h2>Before You Ask: How Your AI Connection Works</h2>
@@ -735,6 +927,268 @@
       document.querySelectorAll('.chk').forEach((chk) => chk.addEventListener('change', updateTicketPreview));
       updateTicketPreview();
       bindCopy('copyTicketBtn', () => previewEl.textContent, 'Copy Escalation Summary');
+
+      // L1 ticket queue: sample data with filters and a hand-off into the
+      // escalation formatter so the whole triage flow is demonstrable.
+      const sampleTickets = [
+        { id: 'SUP-1042', title: 'Onboarding CSV import fails', plan: 'Enterprise', sev: 'P1', sla: '18m left', owner: 'Unassigned', acct: 'ACCT-4821', env: 'macOS / Chrome 131', err: '409 Duplicate email on /api/import', repro: '1. Open Settings > Import\n2. Upload customers.csv\n3. Observe 409 duplicate error' },
+        { id: 'SUP-1039', title: 'SSO login loop after enable', plan: 'Pro / Growth', sev: 'P2', sla: '1h 10m left', owner: 'L1 Queue', acct: 'ACCT-7710', env: 'Windows / Edge 130', err: 'SAML assertion rejected', repro: '1. Enable SSO\n2. Sign in with company email\n3. Redirect loops to /login' },
+        { id: 'SUP-1035', title: 'Sync toggle disabled after update', plan: 'Starter / Free', sev: 'P3', sla: '3h 40m left', owner: 'L1 Support', acct: 'ACCT-2298', env: 'iOS / Safari 18', err: 'Config toggle off', repro: '1. Open Settings > Integrations\n2. See Sync CRM disabled\n3. No sync events fired' },
+        { id: 'SUP-1031', title: 'SLA breach risk — pending L2', plan: 'Enterprise', sev: 'P1', sla: 'Breached 12m', owner: 'Unassigned', acct: 'ACCT-5504', env: 'macOS / Chrome 131', err: '504 on /api/sync after 30s', repro: '1. Trigger manual sync\n2. Wait 30 seconds\n3. Observe 504 gateway timeout' },
+        { id: 'SUP-1028', title: 'Feature reported broken (toggle off)', plan: 'Pro / Growth', sev: 'P2', sla: '2h 05m left', owner: 'L1 Queue', acct: 'ACCT-9133', env: 'Android / Chrome 130', err: 'Workspace toggle off', repro: '1. Open workspace settings\n2. Confirm toggle disabled\n3. Feature unavailable' },
+      ];
+
+      let queueFilter = 'all';
+      const queueEl = document.getElementById('ticketQueue');
+      const opsEl = document.getElementById('opsStrip');
+
+      function renderOps() {
+        const p1 = sampleTickets.filter((t) => t.sev === 'P1').length;
+        const breached = sampleTickets.filter((t) => t.sla.toLowerCase().includes('breach')).length;
+        const unassigned = sampleTickets.filter((t) => t.owner === 'Unassigned').length;
+        opsEl.innerHTML = [
+          [sampleTickets.length, 'Open tickets'],
+          [p1, 'P1 priority'],
+          [`${breached} / ${unassigned}`, 'Breached / unassigned'],
+        ].map(([n, l]) => `<div class="op-stat"><strong>${n}</strong><span>${l}</span></div>`).join('');
+      }
+
+      function renderQueue() {
+        const list = sampleTickets.filter((t) =>
+          queueFilter === 'all' ? true
+            : queueFilter === 'unassigned' ? t.owner === 'Unassigned'
+              : t.sev === queueFilter
+        );
+        queueEl.innerHTML = list.map((t) => `
+          <button type="button" class="ticket-card" data-id="${t.id}">
+            <span><span class="t-title">${t.id} · ${t.title}</span><span class="t-meta">${t.plan} · ${t.owner} · ${t.sla}</span></span>
+            <span class="prio ${t.sev.toLowerCase()}">${t.sev}</span>
+          </button>`).join('');
+        queueEl.querySelectorAll('.ticket-card').forEach((btn) =>
+          btn.addEventListener('click', () => openTicket(btn.dataset.id))
+        );
+      }
+
+      function openTicket(id) {
+        const t = sampleTickets.find((x) => x.id === id);
+        if (!t) return;
+        document.getElementById('acctId').value = t.acct;
+        document.getElementById('env').value = t.env;
+        const sevMap = {
+          P1: 'P1 - Critical (Outage / SLA Risk)',
+          P2: 'P2 - High (Workflow Blocked)',
+          P3: 'P3 - Normal (Workaround Available)',
+        };
+        document.getElementById('severity').value = sevMap[t.sev] || document.getElementById('severity').value;
+        document.getElementById('errCode').value = t.err;
+        document.getElementById('repro').value = t.repro;
+        updateTicketPreview();
+        document.querySelector('.tab-btn[data-tab="escalate"]').click();
+      }
+
+      document.getElementById('queueFilters').addEventListener('click', (e) => {
+        const btn = e.target.closest('.chip-btn');
+        if (!btn) return;
+        queueFilter = btn.dataset.filter;
+        document.querySelectorAll('#queueFilters .chip-btn').forEach((b) => b.classList.remove('active'));
+        btn.classList.add('active');
+        renderQueue();
+      });
+
+      renderOps();
+      renderQueue();
+    </script>
+
+    <script type="module">
+      // 3D workbench. Loaded after first paint; degrades to the normal 2D
+      // layout when WebGL is unavailable or the visitor prefers reduced motion.
+      const canvas = document.getElementById('scene3d');
+      const viewBtn = document.getElementById('view3dBtn');
+      let reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+      let THREE, renderer, scene, camera, group, panels, raf = 0;
+      let pointerX = 0, pointerY = 0, activeTab = 0;
+      let enabled = true;
+
+      function webglAvailable() {
+        try {
+          const c = document.createElement('canvas');
+          return !!(window.WebGLRenderingContext && (c.getContext('webgl2') || c.getContext('webgl')));
+        } catch (e) {
+          return false;
+        }
+      }
+
+      function roundedShape(w, h, r) {
+        const s = new THREE.Shape();
+        const x = -w / 2;
+        const y = -h / 2;
+        s.moveTo(x + r, y);
+        s.lineTo(x + w - r, y);
+        s.quadraticCurveTo(x + w, y, x + w, y + r);
+        s.lineTo(x + w, y + h - r);
+        s.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+        s.lineTo(x + r, y + h);
+        s.quadraticCurveTo(x, y + h, x, y + h - r);
+        s.lineTo(x, y + r);
+        s.quadraticCurveTo(x, y, x + r, y);
+        return s;
+      }
+
+      function makePanel(w, h, color, x, z) {
+        const geo = new THREE.ExtrudeGeometry(roundedShape(w, h, 0.2), {
+          depth: 0.12, bevelEnabled: true, bevelSegments: 2,
+          bevelSize: 0.03, bevelThickness: 0.03, curveSegments: 8,
+        });
+        geo.center();
+        const mat = new THREE.MeshStandardMaterial({
+          color, roughness: 0.32, metalness: 0.14,
+          transparent: true, opacity: 0.5,
+          emissive: color, emissiveIntensity: 0.12,
+        });
+        const mesh = new THREE.Mesh(geo, mat);
+        mesh.position.set(x, 0, z);
+        return mesh;
+      }
+
+      function themeColors() {
+        return document.documentElement.dataset.theme === 'dark'
+          ? [0x60a5fa, 0x2dd4bf, 0xfbbf24]
+          : [0x3b82f6, 0x14b8a6, 0xf59e0b];
+      }
+
+      function applyTheme() {
+        if (!panels) return;
+        const colors = themeColors();
+        panels.forEach((p, i) => {
+          p.material.color.setHex(colors[i]);
+          p.material.emissive.setHex(colors[i]);
+        });
+      }
+
+      function resize() {
+        if (!renderer) return;
+        renderer.setSize(window.innerWidth, window.innerHeight, false);
+        camera.aspect = window.innerWidth / window.innerHeight;
+        camera.updateProjectionMatrix();
+      }
+
+      function tick() {
+        raf = requestAnimationFrame(tick);
+        if (document.hidden) return;
+        const targetY = -0.16 + pointerX * 0.16;
+        const targetX = -0.10 - pointerY * 0.10;
+        group.rotation.y += (targetY - group.rotation.y) * 0.05;
+        group.rotation.x += (targetX - group.rotation.x) * 0.05;
+        group.position.y = Math.sin(performance.now() * 0.00035) * 0.07;
+        panels.forEach((p, i) => {
+          const lift = i === activeTab ? 0.28 : 0;
+          p.position.y += (lift - p.position.y) * 0.06;
+        });
+        renderer.render(scene, camera);
+      }
+
+      async function init() {
+        if (!webglAvailable()) throw new Error('WebGL unavailable');
+        THREE = await import('three');
+
+        renderer = new THREE.WebGLRenderer({
+          canvas, alpha: true, antialias: true, powerPreference: 'low-power',
+        });
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
+        scene = new THREE.Scene();
+        camera = new THREE.PerspectiveCamera(38, 1, 0.1, 100);
+        camera.position.set(0, 0, 12);
+
+        scene.add(new THREE.AmbientLight(0xffffff, 1.5));
+        const key = new THREE.DirectionalLight(0xffffff, 1.4);
+        key.position.set(4, 6, 8);
+        scene.add(key);
+        const rim = new THREE.PointLight(0x60a5fa, 0.9);
+        rim.position.set(-6, -3, 5);
+        scene.add(rim);
+
+        group = new THREE.Group();
+        group.rotation.set(-0.10, -0.16, 0);
+        scene.add(group);
+
+        const colors = themeColors();
+        panels = [
+          makePanel(4.2, 2.6, colors[0], -3.4, -0.4),
+          makePanel(4.6, 3.0, colors[1], 0, 0.4),
+          makePanel(4.2, 2.6, colors[2], 3.4, -0.4),
+        ];
+        panels.forEach((p) => group.add(p));
+
+        const count = 180;
+        const positions = new Float32Array(count * 3);
+        for (let i = 0; i < count; i++) {
+          positions[i * 3] = (Math.random() - 0.5) * 22;
+          positions[i * 3 + 1] = (Math.random() - 0.5) * 14;
+          positions[i * 3 + 2] = -4 - Math.random() * 8;
+        }
+        const dust = new THREE.BufferGeometry();
+        dust.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+        scene.add(new THREE.Points(dust, new THREE.PointsMaterial({
+          color: 0x94a3b8, size: 0.035, transparent: true, opacity: 0.55,
+        })));
+
+        resize();
+        renderer.render(scene, camera);
+        document.body.classList.add('three-ready');
+        if (!reduced) tick();
+      }
+
+      // Start after the first paint so text is never blocked by the 3D load.
+      await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+      try {
+        await init();
+      } catch (err) {
+        enabled = false;
+        document.body.classList.add('no3d');
+        viewBtn.textContent = '3D View: Unavailable';
+        viewBtn.disabled = true;
+        viewBtn.title = 'WebGL is not available in this browser';
+        console.info('SupportDesk 3D disabled:', err.message);
+      }
+
+      if (reduced && enabled) {
+        // Keep the 3D scene visible, but hold the looping animation.
+        viewBtn.title = 'Motion reduced: the 3D scene is shown as a still image.';
+      }
+
+      viewBtn.addEventListener('click', () => {
+        if (!enabled) return;
+        const off = document.body.classList.toggle('no3d');
+        viewBtn.textContent = off ? '3D View: Off' : '3D View: On';
+        viewBtn.setAttribute('aria-pressed', String(!off));
+        if (!off && reduced) {
+          reduced = false;
+          if (!raf) tick();
+        }
+      });
+
+      document.addEventListener('pointermove', (e) => {
+        pointerX = (e.clientX / window.innerWidth) * 2 - 1;
+        pointerY = (e.clientY / window.innerHeight) * 2 - 1;
+      }, { passive: true });
+
+      window.addEventListener('resize', resize);
+      document.addEventListener('visibilitychange', () => {
+        if (document.hidden) {
+          cancelAnimationFrame(raf);
+          raf = 0;
+        } else if (!reduced && !document.body.classList.contains('no3d') && !raf) {
+          tick();
+        }
+      });
+
+      const tabButtons = document.querySelectorAll('.tab-btn');
+      tabButtons.forEach((btn, i) => btn.addEventListener('click', () => { activeTab = i; }));
+
+      new MutationObserver(applyTheme).observe(document.documentElement, {
+        attributes: true, attributeFilter: ['data-theme'],
+      });
     </script>
   </body>
 </html>
