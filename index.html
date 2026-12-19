@@ -1,0 +1,466 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>SupportDesk — Customer Support &amp; Onboarding Hub (AI Connect)</title>
+    <script
+      src="https://cdn.jsdelivr.net/npm/@tensorpass/aiconnect-elements@0.1/dist/aiconnect-elements.js"
+      defer
+    ></script>
+    <style>
+      :root {
+        --bg: #f8fafc;
+        --surface: #ffffff;
+        --ink: #0f172a;
+        --muted: #475569;
+        --border: #e2e8f0;
+        --accent: #1d4ed8;
+        --accent-soft: #eff6ff;
+        --ok: #047857;
+        --ok-soft: #ecfdf5;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--ink);
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+        line-height: 1.5;
+      }
+
+      .wrap {
+        max-width: 1120px;
+        margin: 0 auto;
+        padding: 28px 20px 64px;
+      }
+
+      header {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        margin-bottom: 24px;
+        padding-bottom: 18px;
+        border-bottom: 1px solid var(--border);
+      }
+
+      .brand h1 {
+        margin: 0;
+        font-size: clamp(24px, 3vw, 32px);
+        letter-spacing: -0.02em;
+      }
+
+      .brand p {
+        margin: 4px 0 0;
+        color: var(--muted);
+        font-size: 15px;
+      }
+
+      .badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 6px 12px;
+        border-radius: 999px;
+        background: var(--ok-soft);
+        color: var(--ok);
+        font-size: 13px;
+        font-weight: 600;
+      }
+
+      .grid {
+        display: grid;
+        grid-template-columns: 1.05fr 1.15fr;
+        gap: 22px;
+        align-items: start;
+      }
+
+      @media (max-width: 880px) {
+        .grid {
+          grid-template-columns: 1fr;
+        }
+      }
+
+      .stack {
+        display: grid;
+        gap: 18px;
+      }
+
+      .card {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 14px;
+        padding: 20px;
+      }
+
+      .card h2 {
+        margin: 0 0 8px;
+        font-size: 17px;
+      }
+
+      .card p {
+        margin: 0 0 12px;
+        color: var(--muted);
+        font-size: 14px;
+      }
+
+      .compare {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 10px;
+      }
+
+      @media (max-width: 520px) {
+        .compare {
+          grid-template-columns: 1fr;
+        }
+      }
+
+      .pill-box {
+        border: 1px solid var(--border);
+        border-radius: 10px;
+        padding: 12px;
+        background: #fcfdff;
+      }
+
+      .pill-box strong {
+        display: block;
+        font-size: 13.5px;
+        margin-bottom: 4px;
+        color: var(--ink);
+      }
+
+      .pill-box span {
+        font-size: 12.8px;
+        color: var(--muted);
+        display: block;
+      }
+
+      .topics {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+      }
+
+      .topic-btn {
+        border: 1px solid var(--border);
+        background: var(--surface);
+        color: var(--ink);
+        border-radius: 8px;
+        padding: 7px 11px;
+        font-size: 13px;
+        cursor: pointer;
+        transition: border-color 0.15s, background 0.15s;
+      }
+
+      .topic-btn:hover,
+      .topic-btn.active {
+        border-color: var(--accent);
+        background: var(--accent-soft);
+        color: var(--accent);
+      }
+
+      .prompt-preview {
+        margin-top: 10px;
+        padding: 10px 12px;
+        border-radius: 8px;
+        background: var(--bg);
+        border: 1px dashed var(--border);
+        font-size: 13px;
+        color: var(--ink);
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 10px;
+      }
+
+      .copy-btn {
+        flex-shrink: 0;
+        border: 0;
+        background: var(--accent);
+        color: #fff;
+        border-radius: 6px;
+        padding: 6px 10px;
+        font-size: 12px;
+        font-weight: 600;
+        cursor: pointer;
+      }
+
+      .form-grid {
+        display: grid;
+        gap: 10px;
+      }
+
+      label {
+        display: grid;
+        gap: 4px;
+        font-size: 12.5px;
+        font-weight: 600;
+        color: var(--muted);
+      }
+
+      input,
+      select,
+      textarea {
+        width: 100%;
+        font: inherit;
+        font-size: 13.5px;
+        padding: 8px 10px;
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        color: var(--ink);
+        background: #fff;
+      }
+
+      textarea {
+        resize: vertical;
+        min-height: 64px;
+      }
+
+      .row-2 {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 10px;
+      }
+
+      .output-box {
+        margin-top: 10px;
+        padding: 10px 12px;
+        border-radius: 8px;
+        background: #0f172a;
+        color: #e2e8f0;
+        font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+        font-size: 12px;
+        white-space: pre-wrap;
+      }
+
+      .chat-card {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 14px;
+        padding: 16px;
+      }
+
+      .frame-notice {
+        margin: 0 0 12px;
+        padding: 10px 12px;
+        border-radius: 8px;
+        background: var(--accent-soft);
+        color: var(--accent);
+        font-size: 13px;
+      }
+
+      .frame-notice[hidden] {
+        display: none;
+      }
+
+      aiconnect-chat {
+        --aic-inline-height: 640px;
+      }
+
+      footer {
+        margin-top: 28px;
+        padding-top: 16px;
+        border-top: 1px solid var(--border);
+        font-size: 13px;
+        color: var(--muted);
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: space-between;
+        gap: 8px;
+      }
+
+      footer a {
+        color: var(--accent);
+        text-decoration: none;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+      <header>
+        <div class="brand">
+          <h1>SupportDesk — Customer Support &amp; Onboarding Hub</h1>
+          <p>
+            Self-service helpdesk powered by your own AI account via TensorPass AI Connect. No server-side API keys required.
+          </p>
+        </div>
+        <span class="badge">BYOK &amp; Privacy-First</span>
+      </header>
+
+      <div class="grid">
+        <div class="stack">
+          <section class="card">
+            <h2>Before You Ask: How Your AI Connection Works</h2>
+            <p>
+              New to AI Connect? Choose either option in the chat panel—your prompts are answered using your own AI account.
+            </p>
+            <div class="compare">
+              <div class="pill-box">
+                <strong>AI Wallet (Extension / App)</strong>
+                <span>Your keys stay inside your encrypted wallet. This helpdesk page never sees or stores your credentials.</span>
+              </div>
+              <div class="pill-box">
+                <strong>Direct OpenRouter Sign-In</strong>
+                <span>No extension needed. Your session key stays in your browser for this site and can be revoked anytime.</span>
+              </div>
+            </div>
+          </section>
+
+          <section class="card">
+            <h2>Common Support Topics</h2>
+            <p>Pick a topic to copy a ready-to-send question into the AI assistant.</p>
+            <div class="topics" id="topics">
+              <button type="button" class="topic-btn active" data-prompt="My customer's onboarding CSV import is failing with duplicate email rows. What step-by-step checklist should I follow before escalating?">
+                Onboarding &amp; CSV
+              </button>
+              <button type="button" class="topic-btn" data-prompt="A user says they cannot log in after enabling SSO. How should I troubleshoot browser cache, cookies, and account permissions in plain English?">
+                Login &amp; SSO
+              </button>
+              <button type="button" class="topic-btn" data-prompt="An urgent ticket is 30 minutes from breaching its SLA and L2 engineering is busy. Draft a calm, transparent status update for the customer.">
+                SLA &amp; Escalation
+              </button>
+              <button type="button" class="topic-btn" data-prompt="A customer thinks a feature is broken, but it is a configuration toggle on their account. Write a polite response that guides them without blaming them.">
+                Config vs Bug
+              </button>
+            </div>
+            <div class="prompt-preview">
+              <span id="promptText"></span>
+              <button type="button" class="copy-btn" id="copyPromptBtn">Copy</button>
+            </div>
+          </section>
+
+          <section class="card">
+            <h2>Escalation Ticket Formatter (L1 &rarr; L2)</h2>
+            <p>Generate a clean reproduction summary before escalating a bug to engineering.</p>
+            <form class="form-grid" id="ticketForm">
+              <div class="row-2">
+                <label>
+                  Account / User ID
+                  <input type="text" id="acctId" placeholder="e.g. ACCT-4821" />
+                </label>
+                <label>
+                  Environment
+                  <input type="text" id="env" placeholder="e.g. macOS / Chrome 131" />
+                </label>
+              </div>
+              <div class="row-2">
+                <label>
+                  Severity
+                  <select id="severity">
+                    <option value="P2 - High (Workflow Blocked)">P2 - High (Workflow Blocked)</option>
+                    <option value="P1 - Critical (Outage / SLA Risk)">P1 - Critical (Outage / SLA Risk)</option>
+                    <option value="P3 - Normal (Workaround Available)">P3 - Normal (Workaround Available)</option>
+                  </select>
+                </label>
+                <label>
+                  Error Code / Message
+                  <input type="text" id="errCode" placeholder="e.g. 401 Unauthorized on /api/sync" />
+                </label>
+              </div>
+              <label>
+                Steps to Reproduce
+                <textarea id="repro" placeholder="1. Open Settings > Integrations&#10;2. Click Sync CRM&#10;3. Observe 401 error in Network tab"></textarea>
+              </label>
+            </form>
+            <div class="output-box" id="ticketPreview"></div>
+            <div style="margin-top: 8px; display: flex; justify-content: flex-end;">
+              <button type="button" class="copy-btn" id="copyTicketBtn">Copy Escalation Summary</button>
+            </div>
+          </section>
+        </div>
+
+        <section class="chat-card">
+          <p class="frame-notice" hidden>
+            AI Wallet works on top-level tabs. Open this page in its own tab to connect with AI Wallet, or sign in via OpenRouter directly in the chat.
+          </p>
+          <aiconnect-chat
+            variant="inline"
+            heading="SupportDesk Assistant"
+            credit
+            system="You are a calm, practical SaaS Technical Support Specialist. Help users and L1 support agents troubleshoot onboarding, CRM data, browser/OS issues, and ticket escalations in clear, plain English using numbered steps."
+            suggestions='["How do I write a clean L2 bug escalation?", "Draft a calm reply for a delayed onboarding ticket", "Checklist for browser login issues"]'
+          ></aiconnect-chat>
+        </section>
+      </div>
+
+      <footer>
+        <span>Built by <strong>Gautam Bhardwaj</strong> using <strong>@tensorpass/aiconnect-elements</strong></span>
+        <span>
+          <a href="https://github.com/tensorpass/aiconnect" target="_blank" rel="noreferrer">AI Connect on GitHub</a>
+          &nbsp;&middot;&nbsp;
+          <a href="https://tensorpass.app/docs" target="_blank" rel="noreferrer">Docs</a>
+        </span>
+      </footer>
+    </div>
+
+    <script>
+      if (window.top !== window) {
+        document.querySelector('.frame-notice').hidden = false;
+      }
+
+      const topicButtons = document.querySelectorAll('.topic-btn');
+      const promptTextEl = document.getElementById('promptText');
+      const copyPromptBtn = document.getElementById('copyPromptBtn');
+
+      function setActiveTopic(btn) {
+        topicButtons.forEach((b) => b.classList.remove('active'));
+        btn.classList.add('active');
+        promptTextEl.textContent = btn.dataset.prompt;
+      }
+
+      topicButtons.forEach((btn) => {
+        btn.addEventListener('click', () => setActiveTopic(btn));
+      });
+      setActiveTopic(topicButtons[0]);
+
+      copyPromptBtn.addEventListener('click', async () => {
+        await navigator.clipboard.writeText(promptTextEl.textContent);
+        copyPromptBtn.textContent = 'Copied!';
+        setTimeout(() => {
+          copyPromptBtn.textContent = 'Copy';
+        }, 1500);
+      });
+
+      const fields = ['acctId', 'env', 'severity', 'errCode', 'repro'];
+      const previewEl = document.getElementById('ticketPreview');
+      const copyTicketBtn = document.getElementById('copyTicketBtn');
+
+      function updateTicketPreview() {
+        const acct = document.getElementById('acctId').value.trim() || 'N/A';
+        const env = document.getElementById('env').value.trim() || 'N/A';
+        const sev = document.getElementById('severity').value;
+        const err = document.getElementById('errCode').value.trim() || 'N/A';
+        const repro = document.getElementById('repro').value.trim() || '1. ...\n2. ...';
+
+        previewEl.textContent = [
+          `[ESCALATION SUMMARY]`,
+          `Severity: ${sev}`,
+          `Account: ${acct}`,
+          `Environment: ${env}`,
+          `Error: ${err}`,
+          `Steps to Reproduce:\n${repro}`,
+        ].join('\n');
+      }
+
+      fields.forEach((id) => {
+        document.getElementById(id).addEventListener('input', updateTicketPreview);
+      });
+      updateTicketPreview();
+
+      copyTicketBtn.addEventListener('click', async () => {
+        await navigator.clipboard.writeText(previewEl.textContent);
+        copyTicketBtn.textContent = 'Copied!';
+        setTimeout(() => {
+          copyTicketBtn.textContent = 'Copy Escalation Summary';
+        }, 1500);
+      });
+    </script>
+  </body>
+</html>
