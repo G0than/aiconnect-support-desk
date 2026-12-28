@@ -39,7 +39,9 @@ test('filterTickets filters by severity, unassigned and search text', () => {
 test('formatCountdown formats remaining and breached time', () => {
   assert.equal(formatCountdown(18 * 60000), '18m 00s left');
   assert.equal(formatCountdown(70 * 60000), '1h 10m left');
-  assert.equal(formatCountdown(-12 * 60000), 'Breached 12m 00s ago');
+  assert.equal(formatCountdown(-12 * 60000), 'Breached 12m ago');
+  assert.equal(formatCountdown(-(12 * 60000 + 30000)), 'Breached 12m ago');
+  assert.equal(formatCountdown(-(65 * 60000)), 'Breached 1h 05m ago');
   assert.equal(formatCountdown(0), '0m 00s left');
 });
 
@@ -195,4 +197,50 @@ test('slaAlerts fires only on real crossings during the session', () => {
   assert.equal(slaAlerts([mk('SUP-1031', -13)], { 'SUP-1031': -12 * 60000 }, now).length, 0);
   // Healthy ticket, no crossing.
   assert.equal(slaAlerts([mk('SUP-1035', 200)], { 'SUP-1035': 201 * 60000 }, now).length, 0);
+});
+
+test('shortcutForKey accepts Shift+/ as ? and uppercase J/K/E', () => {
+  assert.equal(shortcutForKey({ key: '?', shift: true }), 'help');
+  assert.equal(shortcutForKey({ key: '/', shift: true }), 'help');
+  assert.equal(shortcutForKey({ key: '/', shift: false }), 'search');
+  assert.equal(shortcutForKey({ key: 'J' }), 'next');
+  assert.equal(shortcutForKey({ key: 'K' }), 'prev');
+  assert.equal(shortcutForKey({ key: 'E' }), 'escalate');
+  assert.equal(shortcutForKey({ key: '?', typing: true }), null);
+});
+
+test('pack3 wiring: versioned assets, i18n keys, panel ids, no fixed queue tracks', () => {
+  const fs = require('node:fs');
+  const path = require('node:path');
+  const root = path.join(__dirname, '..');
+  const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
+  const app = fs.readFileSync(path.join(root, 'app.js'), 'utf8');
+  const css = fs.readFileSync(path.join(root, 'styles.css'), 'utf8');
+  // Cache-busting: new HTML must never pair with a stale cached app.js
+  // (that pairing rendered the raw "shortcutsBtn" key and dead shortcuts).
+  assert.match(html, /styles\.css\?v=\d+/);
+  assert.match(html, /logic\.js\?v=\d+/);
+  assert.match(html, /app\.js\?v=\d+/);
+  // Every data-i18n key exists in both language tables.
+  const keys = [...html.matchAll(/data-i18n="([^"]+)"/g)].map((m) => m[1]);
+  assert.ok(keys.includes('shortcutsBtn'));
+  for (const k of new Set(keys)) {
+    assert.ok((app.match(new RegExp('\\b' + k + ':', 'g')) || []).length >= 2,
+      'i18n key ' + k + ' must exist in en and hi');
+  }
+  assert.match(app, /shortcutsBtn: 'Shortcuts'/);
+  assert.match(app, /shortcutsBtn: 'शॉर्टकट'/);
+  // Shortcuts panel + button + toast region exist and are wired.
+  for (const id of ['shortcutsBtn', 'helpOverlay', 'helpCloseBtn', 'toastRegion', 'ticketQueue']) {
+    assert.match(html, new RegExp('id="' + id + '"'), id + ' in index.html');
+    assert.match(app, new RegExp("getElementById\\('" + id + "'\\)"), id + ' wired in app.js');
+  }
+  assert.match(app, /addEventListener\('keydown'/);
+  assert.match(app, /shift: e\.shiftKey/);
+  // Queue grid: no fixed-px tracks that can overflow the pane.
+  const grid = css.match(/\.queue-head,\.ticket-row\{[^}]*grid-template-columns:([^}]+)\}/);
+  assert.ok(grid, 'queue grid rule exists');
+  assert.doesNotMatch(grid[1], /(^|\s)\d+px(\s|$)/);
+  assert.match(css, /@media \(max-width:1280px\)/);
+  assert.match(css, /@media \(max-width:900px\)/);
 });
