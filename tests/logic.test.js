@@ -3,6 +3,7 @@ const assert = require('node:assert/strict');
 const {
   escapeHtml, lookupSla, filterTickets, formatCountdown,
   slaStatus, computeStats, formatEscalation,
+  moodBucket, deriveTimeline, formatHandover,
 } = require('../logic.js');
 
 const tickets = [
@@ -69,4 +70,57 @@ test('formatEscalation includes fields and checklist state', () => {
   assert.match(out, /- \[x\] Reproduced in clean\/incognito browser/);
   const none = formatEscalation({ severity: 'P2', account: 'N/A', environment: 'N/A', error: 'N/A', repro: '1. ...', checks: [] });
   assert.match(none, /L1 Checks Completed: None selected/);
+});
+
+const moodTickets = [
+  { id: 'SUP-1042', title: 'CSV import', plan: 'Enterprise', sev: 'P1', owner: 'Unassigned', slaMinutes: 18, mood: 'frustrated', csat: 1, ageMinutes: 90 },
+  { id: 'SUP-1039', title: 'SSO loop', plan: 'Pro / Growth', sev: 'P2', owner: 'L1 Queue', slaMinutes: 70, mood: 'neutral', csat: 3, ageMinutes: 150 },
+  { id: 'SUP-1035', title: 'Sync toggle', plan: 'Starter / Free', sev: 'P3', owner: 'L1 Support', slaMinutes: 220, mood: 'happy', csat: 5, ageMinutes: 240 },
+  { id: 'SUP-1031', title: 'Breach risk', plan: 'Enterprise', sev: 'P1', owner: 'Unassigned', slaMinutes: -12, csat: 2, ageMinutes: 300 },
+];
+
+test('moodBucket reads labels, CSAT scores and defaults honestly', () => {
+  assert.equal(moodBucket({ mood: 'Frustrated' }).key, 'frustrated');
+  assert.equal(moodBucket({ csat: 5 }).label, 'Happy');
+  assert.equal(moodBucket({ csat: 3 }).key, 'neutral');
+  assert.equal(moodBucket({ csat: 1 }).key, 'frustrated');
+  assert.equal(moodBucket({}).key, 'neutral');
+  assert.equal(moodBucket({ mood: 'angry' }).key, 'neutral');
+});
+
+test('filterTickets can filter frustrated customers and search mood', () => {
+  assert.deepEqual(filterTickets(moodTickets, 'frustrated', '').map((t) => t.id),
+    ['SUP-1042', 'SUP-1031']);
+  assert.deepEqual(filterTickets(moodTickets, 'all', 'happy').map((t) => t.id), ['SUP-1035']);
+});
+
+test('deriveTimeline is deterministic, ordered and marks SLA state', () => {
+  const now = 1700000000000;
+  const t = { ...moodTickets[0], deadline: now + 18 * 60000 };
+  const a = deriveTimeline(t, now);
+  const b = deriveTimeline(t, now);
+  assert.deepEqual(a, b);
+  assert.deepEqual(a.map((e) => e.key),
+    ['created', 'first-response', 'customer-reply', 'assigned', 'sla-deadline']);
+  assert.equal(a[0].at, now - 90 * 60000);
+  assert.equal(a.at(-1).state, 'upcoming');
+  assert.equal(a.find((e) => e.key === 'assigned').state, 'pending');
+  const breached = deriveTimeline({ ...moodTickets[3], deadline: now - 12 * 60000 }, now);
+  assert.equal(breached.find((e) => e.key === 'sla-deadline').state, 'overdue');
+  assert.match(breached.find((e) => e.key === 'sla-deadline').label, /breached/);
+  const assigned = deriveTimeline({ ...moodTickets[1], deadline: now + 70 * 60000 }, now);
+  assert.match(assigned.find((e) => e.key === 'assigned').label, /L1 Queue/);
+});
+
+test('formatHandover summarises urgency, owners and next actions', () => {
+  const now = 1700000000000;
+  const withDeadlines = moodTickets.map((t) => ({ ...t, deadline: now + t.slaMinutes * 60000 }));
+  const out = formatHandover(withDeadlines, now);
+  assert.match(out, /\[SHIFT HANDOVER/);
+  assert.match(out, /Open: 4 · P1: 2 · SLA breached: 1 · Unassigned: 2 · Frustrated customers: 2/);
+  assert.ok(out.indexOf('SUP-1031') < out.indexOf('SUP-1042'), 'most urgent (breached) first');
+  assert.match(out, /Unassigned: SUP-1042, SUP-1031/);
+  assert.match(out, /Assign SUP-1042, SUP-1031/);
+  assert.match(out, /frustrated customers \(SUP-1042, SUP-1031\)/);
+  assert.match(formatHandover([], now), /Queue is clear/);
 });
