@@ -227,18 +227,21 @@ function waitingLabel(ticket) {
 }
 function renderQueue() {
   const list = filterTickets(sampleTickets, queueFilter, queueQuery);
-  queueEl.innerHTML = list.length ? list.map((t) => {
-    const mood = moodBucket(t);
-    const unassigned = t.owner === 'Unassigned';
+  // NOTE: the map parameter must not be named `t` — that would shadow the
+  // i18n helper t(key) used below for mood/unassigned labels and throw
+  // "t is not a function", leaving the queue table empty.
+  queueEl.innerHTML = list.length ? list.map((ticket) => {
+    const mood = moodBucket(ticket);
+    const unassigned = ticket.owner === 'Unassigned';
     return `
-    <button type="button" class="ticket-row${t.id === selectedTicketId ? ' selected' : ''}" data-id="${escapeHtml(t.id)}" aria-label="${escapeHtml(t.id + ' ' + t.title)}">
-      <span class="t-id">${escapeHtml(t.id)}</span>
-      <span class="t-subject"><span class="t-title">${escapeHtml(t.title)}</span><span class="t-meta">${escapeHtml(waitingLabel(t))} · ${escapeHtml(t.plan)}</span></span>
-      <span class="t-customer"><span class="mini-avatar" aria-hidden="true">${escapeHtml(initials(t.acct))}</span>${escapeHtml(t.acct)}</span>
-      <span class="t-prio-cell"><span class="prio ${t.sev.toLowerCase()}">${escapeHtml(t.sev)}</span></span>
+    <button type="button" class="ticket-row${ticket.id === selectedTicketId ? ' selected' : ''}" data-id="${escapeHtml(ticket.id)}" aria-label="${escapeHtml(ticket.id + ' ' + ticket.title)}">
+      <span class="t-id">${escapeHtml(ticket.id)}</span>
+      <span class="t-subject"><span class="t-title">${escapeHtml(ticket.title)}</span><span class="t-meta">${escapeHtml(waitingLabel(ticket))} · ${escapeHtml(ticket.plan)}</span></span>
+      <span class="t-customer"><span class="mini-avatar" aria-hidden="true">${escapeHtml(initials(ticket.acct))}</span>${escapeHtml(ticket.acct)}</span>
+      <span class="t-prio-cell"><span class="prio ${ticket.sev.toLowerCase()}">${escapeHtml(ticket.sev)}</span></span>
       <span class="t-mood-cell"><span class="mood mood-${mood.key}">${escapeHtml(t('mood_' + mood.key))}</span></span>
-      <span class="t-sla-cell"><span class="sla-clock" data-deadline="${t.deadline}"></span></span>
-      <span class="t-owner${unassigned ? ' unassigned' : ''}">${unassigned ? escapeHtml(t('unassigned')) : '<span class="mini-avatar" aria-hidden="true">' + escapeHtml(initials(t.owner)) + '</span>' + escapeHtml(t.owner)}</span>
+      <span class="t-sla-cell"><span class="sla-clock" data-deadline="${ticket.deadline}"></span></span>
+      <span class="t-owner${unassigned ? ' unassigned' : ''}">${unassigned ? escapeHtml(t('unassigned')) : '<span class="mini-avatar" aria-hidden="true">' + escapeHtml(initials(ticket.owner)) + '</span>' + escapeHtml(ticket.owner)}</span>
     </button>`;
   }).join('')
     : '<p class="empty-state">' + escapeHtml(t('noMatch')) + ' <button type="button" class="btn" id="clearFiltersBtn">Clear search and filters</button></p>';

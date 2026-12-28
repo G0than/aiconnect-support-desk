@@ -45,7 +45,7 @@ Then open <http://localhost:8080/>.
 
 ## Run tests
 
-The pure logic (SLA matrix, ticket filtering/search, countdown formatting, stats, HTML escaping, escalation formatting, customer mood, ticket timelines, shift handover) lives in `logic.js` — 11 tests, all passing, and is covered by dependency-free Node tests, also run by GitHub Actions on every push — the same file the page loads, so tests exercise production code:
+The pure logic (SLA matrix, ticket filtering/search, countdown formatting, stats, HTML escaping, escalation formatting, customer mood, ticket timelines, shift handover) lives in `logic.js` — 12 tests, all passing, and is covered by dependency-free Node tests, also run by GitHub Actions on every push — the same file the page loads, so tests exercise production code:
 
 ```bash
 npm test        # node --test, no install needed
