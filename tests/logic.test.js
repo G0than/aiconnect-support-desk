@@ -4,6 +4,7 @@ const {
   escapeHtml, lookupSla, filterTickets, formatCountdown,
   slaStatus, computeStats, formatEscalation,
   moodBucket, deriveTimeline, formatHandover,
+  shortcutForKey, moveSelection, slaAlerts,
 } = require('../logic.js');
 
 const tickets = [
@@ -139,4 +140,59 @@ test('queue rendering does not shadow the i18n t() helper (regression: empty tab
   // named `t` shadows it, throwing "t is not a function" so no rows render.
   assert.doesNotMatch(app, /list\.map\(\(t\) =>/);
   assert.match(app, /list\.map\(\(ticket\) =>/);
+});
+
+test('shortcutForKey maps keys and respects typing/modifiers', () => {
+  assert.equal(shortcutForKey({ key: '/' }), 'search');
+  assert.equal(shortcutForKey({ key: '?' }), 'help');
+  assert.equal(shortcutForKey({ key: 'j' }), 'next');
+  assert.equal(shortcutForKey({ key: 'k' }), 'prev');
+  assert.equal(shortcutForKey({ key: 'e' }), 'escalate');
+  assert.equal(shortcutForKey({ key: 'Enter' }), 'escalate');
+  assert.equal(shortcutForKey({ key: 'Escape' }), 'close');
+  assert.equal(shortcutForKey({ key: 'x' }), null);
+  // While typing, letters/symbols are text, not shortcuts — Esc still closes.
+  assert.equal(shortcutForKey({ key: 'j', typing: true }), null);
+  assert.equal(shortcutForKey({ key: '/', typing: true }), null);
+  assert.equal(shortcutForKey({ key: 'Escape', typing: true }), 'close');
+  // Browser/OS chords are never claimed.
+  assert.equal(shortcutForKey({ key: 'k', modifier: true }), null);
+  assert.equal(shortcutForKey({}), null);
+});
+
+test('moveSelection walks visible rows and clamps at the ends', () => {
+  const ids = ['SUP-1042', 'SUP-1039', 'SUP-1035'];
+  assert.equal(moveSelection(ids, null, 1), 'SUP-1042');
+  assert.equal(moveSelection(ids, null, -1), 'SUP-1035');
+  assert.equal(moveSelection(ids, 'SUP-1042', 1), 'SUP-1039');
+  assert.equal(moveSelection(ids, 'SUP-1039', -1), 'SUP-1042');
+  assert.equal(moveSelection(ids, 'SUP-1035', 1), 'SUP-1035');
+  assert.equal(moveSelection(ids, 'SUP-1042', -1), 'SUP-1042');
+  assert.equal(moveSelection(ids, 'SUP-9999', 1), 'SUP-1042');
+  assert.equal(moveSelection([], null, 1), null);
+});
+
+test('slaAlerts fires only on real crossings during the session', () => {
+  const now = 1700000000000;
+  const mk = (id, mins) => ({ id, deadline: now + mins * 60000 });
+  // Crossing under 15m warns once.
+  assert.deepEqual(
+    slaAlerts([mk('SUP-1042', 14)], { 'SUP-1042': 16 * 60000 }, now)
+      .map((a) => [a.id, a.kind, a.message]),
+    [['SUP-1042', 'warning', 'SUP-1042 SLA under 15m']]);
+  // Already under 15m on the previous tick: no repeat.
+  assert.equal(slaAlerts([mk('SUP-1042', 14)], { 'SUP-1042': 14.5 * 60000 }, now).length, 0);
+  // Crossing zero breaches (and does not also warn).
+  assert.deepEqual(
+    slaAlerts([mk('SUP-1042', -1)], { 'SUP-1042': 1 * 60000 }, now).map((a) => a.kind),
+    ['breached']);
+  // Jump from above 15m straight past zero: breached only.
+  assert.deepEqual(
+    slaAlerts([mk('SUP-1042', -1)], { 'SUP-1042': 20 * 60000 }, now).map((a) => a.kind),
+    ['breached']);
+  // Already breached at load (no previous value) never fakes an alert.
+  assert.equal(slaAlerts([mk('SUP-1031', -12)], {}, now).length, 0);
+  assert.equal(slaAlerts([mk('SUP-1031', -13)], { 'SUP-1031': -12 * 60000 }, now).length, 0);
+  // Healthy ticket, no crossing.
+  assert.equal(slaAlerts([mk('SUP-1035', 200)], { 'SUP-1035': 201 * 60000 }, now).length, 0);
 });
