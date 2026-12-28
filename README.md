@@ -1,5 +1,7 @@
 # 🎧 SupportDesk — Customer Support & Operations Hub
 
+[![Tests](https://github.com/G0than/aiconnect-support-desk/actions/workflows/test.yml/badge.svg)](https://github.com/G0than/aiconnect-support-desk/actions/workflows/test.yml)
+
 **▶ [Live demo](https://g0than.github.io/aiconnect-support-desk/)** · Built by **[Gautam Bhardwaj](https://github.com/G0than)** · SaaS Product Support · Salesforce CRM & SLA ticketing · Remote, India
 
 ![SupportDesk preview: L1 ticket queue with live SLA countdowns next to the embedded SupportDesk Assistant chat](docs/preview.svg)
@@ -11,6 +13,14 @@ An L1 support workbench that shows how I work a queue: triage tickets against **
 **Related open-source work:** [TensorPass AI Connect issue #810](https://github.com/tensorpass/aiconnect/issues/810) · [Pull request #811](https://github.com/tensorpass/aiconnect/pull/811) (rejecting negative `maxPages` in the bookshop example)
 
 ## ✨ Features
+
+- **▶ Guided tour** — a "Take the tour" button walks a first-time visitor through the stats, queue, search, timeline, handover, escalation, SLA tools and chat in seven steps (keyboard friendly, no library). New here? Start there.
+- **Shift handover generator** — one click builds a copy-ready handover note from the live queue: urgent tickets first, unassigned owners called out, frustrated customers flagged, suggested next actions included.
+- **Ticket timeline** — select any ticket and see its story: created → first response → assigned → latest customer reply → SLA deadline, with the deadline state marked honestly.
+- **Customer mood / CSAT pills** — every ticket shows Happy / Neutral / Frustrated with its CSAT score, and the queue can filter straight to frustrated customers.
+- **Hindi / English toggle** — main UI labels (and the tour) switch between English and हिंदी; the choice persists.
+- **Print / Save PDF** — the escalation summary prints cleanly on its own page, timeline included.
+- **CI on every push** — GitHub Actions runs the test suite on push and pull requests; the badge above is the live result.
 
 - **Live SLA clocks** — every ticket counts down in real time and shifts green → amber → red as breach approaches; breached tickets say so plainly.
 - **Stats header** — open tickets, P1 count, breached count and average SLA remaining, computed from the queue and refreshed every second.
@@ -36,7 +46,7 @@ Then open <http://localhost:8080/>.
 
 ## 🧪 Run tests
 
-The pure logic (SLA matrix, ticket filtering/search, countdown formatting, stats, HTML escaping, escalation formatting) lives in `logic.js` and is covered by dependency-free Node tests — the same file the page loads, so tests exercise production code:
+The pure logic (SLA matrix, ticket filtering/search, countdown formatting, stats, HTML escaping, escalation formatting, customer mood, ticket timelines, shift handover) lives in `logic.js` — 11 tests, all passing, and is covered by dependency-free Node tests, also run by GitHub Actions on every push — the same file the page loads, so tests exercise production code:
 
 ```bash
 npm test        # node --test, no install needed
@@ -49,10 +59,11 @@ npm test        # node --test, no install needed
 | `index.html` | Page markup, meta/OG tags, import map |
 | `styles.css` | Theme variables, layout, components, motion |
 | `logic.js` | Pure support logic (browser + Node, unit-tested) |
-| `app.js` | DOM wiring: tabs, queue, SLA clocks, macros, chat fallback |
+| `app.js` | DOM wiring: tabs, queue, SLA clocks, macros, chat fallback, tour, timeline, handover, i18n, print |
 | `scene.js` | Three.js 3D workbench (ES module, graceful fallback) |
 | `tests/logic.test.js` | `node --test` suite for `logic.js` |
 | `docs/preview.svg` | README / social preview graphic |
+| `.github/workflows/test.yml` | CI: `npm test` on push / PR (Node 22) |
 
 ## 🛠 Tech stack
 

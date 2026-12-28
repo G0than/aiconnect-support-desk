@@ -43,9 +43,10 @@
     const q = String(query || '').trim().toLowerCase();
     return tickets.filter((t) => {
       if (filter === 'unassigned' && t.owner !== 'Unassigned') return false;
-      if (filter && filter !== 'all' && filter !== 'unassigned' && t.sev !== filter) return false;
+      if (filter === 'frustrated' && moodBucket(t).key !== 'frustrated') return false;
+      if (filter && filter !== 'all' && filter !== 'unassigned' && filter !== 'frustrated' && t.sev !== filter) return false;
       if (!q) return true;
-      return [t.id, t.title, t.plan, t.owner, t.sev]
+      return [t.id, t.title, t.plan, t.owner, t.sev, moodBucket(t).label]
         .join(' ').toLowerCase().includes(q);
     });
   }
@@ -100,9 +101,103 @@
     ].join('\n');
   }
 
+  // Customer mood from a label ('happy'|'neutral'|'frustrated') or a
+  // 1-5 CSAT score. Unknown/missing data is honestly 'neutral'.
+  function moodBucket(ticket) {
+    const t = ticket || {};
+    const raw = String(t.mood || '').trim().toLowerCase();
+    let key = ['happy', 'neutral', 'frustrated'].includes(raw) ? raw : null;
+    if (!key && typeof t.csat === 'number') {
+      key = t.csat >= 4 ? 'happy' : t.csat <= 2 ? 'frustrated' : 'neutral';
+    }
+    if (!key) key = 'neutral';
+    const labels = { happy: 'Happy', neutral: 'Neutral', frustrated: 'Frustrated' };
+    return { key, label: labels[key], csat: typeof t.csat === 'number' ? t.csat : null };
+  }
+
+  function remainingMs(ticket, now) {
+    return typeof ticket.deadline === 'number'
+      ? ticket.deadline - now
+      : (ticket.slaMinutes || 0) * 60000;
+  }
+
+  // Deterministic sample timeline derived from ticket fields. Explicit
+  // minute offsets win; otherwise values derive from the ticket number
+  // so the same ticket always tells the same story.
+  function deriveTimeline(ticket, now) {
+    const num = parseInt(String(ticket.id || '').replace(/\D/g, ''), 10) || 1000;
+    const age = ticket.ageMinutes != null ? ticket.ageMinutes : 60 + (num % 180);
+    const firstResponseAfter = ticket.firstResponseMinutes != null
+      ? ticket.firstResponseMinutes : 5 + (num % 20);
+    const assignedAgo = ticket.owner === 'Unassigned' ? null
+      : (ticket.assignedMinutesAgo != null ? ticket.assignedMinutesAgo : Math.max(1, age - firstResponseAfter - 10));
+    const replyAgo = ticket.customerReplyMinutesAgo != null
+      ? ticket.customerReplyMinutesAgo : Math.max(2, Math.floor(age / 3));
+    const deadline = typeof ticket.deadline === 'number'
+      ? ticket.deadline : now + (ticket.slaMinutes || 0) * 60000;
+    const mood = moodBucket(ticket);
+    const events = [
+      { key: 'created', label: 'Ticket created', at: now - age * 60000,
+        detail: ticket.plan + ' · ' + ticket.sev + ' · ' + ticket.title },
+      { key: 'first-response', label: 'First response sent', at: now - (age - firstResponseAfter) * 60000,
+        detail: 'L1 acknowledged and started triage (' + firstResponseAfter + 'm after creation)' },
+      assignedAgo === null
+        ? { key: 'assigned', label: 'Awaiting assignment', at: now,
+            detail: 'Still unassigned — needs an owner' }
+        : { key: 'assigned', label: 'Assigned to ' + ticket.owner, at: now - assignedAgo * 60000,
+            detail: 'Owner is working the ticket' },
+      { key: 'customer-reply', label: 'Latest customer reply', at: now - replyAgo * 60000,
+        detail: 'Customer mood: ' + mood.label + (mood.csat ? ' (CSAT ' + mood.csat + '/5)' : '') },
+      { key: 'sla-deadline', label: deadline < now ? 'SLA deadline breached' : 'SLA deadline',
+        at: deadline, detail: formatCountdown(deadline - now) },
+    ];
+    return events
+      .map((e) => ({ ...e, state: e.key === 'sla-deadline'
+        ? (deadline < now ? 'overdue' : 'upcoming')
+        : (e.key === 'assigned' && assignedAgo === null ? 'pending' : 'done') }))
+      .sort((a, b) => a.at - b.at);
+  }
+
+  // Copy-ready shift handover from the queue as it stands right now.
+  function formatHandover(tickets, now) {
+    const s = computeStats(tickets, now);
+    const byUrgency = tickets.slice().sort((a, b) => remainingMs(a, now) - remainingMs(b, now));
+    const urgent = byUrgency.slice(0, 3);
+    const unassigned = tickets.filter((t) => t.owner === 'Unassigned');
+    const frustrated = tickets.filter((t) => moodBucket(t).key === 'frustrated');
+    const lines = [
+      '[SHIFT HANDOVER — SupportDesk]',
+      'Open: ' + s.open + ' · P1: ' + s.p1 + ' · SLA breached: ' + s.breached +
+        ' · Unassigned: ' + s.unassigned + ' · Frustrated customers: ' + frustrated.length,
+      '',
+      'Most urgent first:',
+    ];
+    if (urgent.length) {
+      urgent.forEach((t, i) => {
+        lines.push((i + 1) + '. ' + t.id + ' (' + t.sev + ', ' + t.plan + ') ' + t.title +
+          ' — ' + formatCountdown(remainingMs(t, now)) +
+          ', owner: ' + t.owner + ', mood: ' + moodBucket(t).label);
+      });
+    } else {
+      lines.push('- Queue is clear.');
+    }
+    lines.push('', 'Unassigned: ' + (unassigned.length
+      ? unassigned.map((t) => t.id).join(', ') : 'none'));
+    lines.push('', 'Suggested next actions:');
+    const actions = [];
+    if (s.breached) actions.push('- Update customers on breached tickets first, then escalate to L2 with the formatter.');
+    if (unassigned.length) actions.push('- Assign ' + unassigned.map((t) => t.id).join(', ') + ' before starting new work.');
+    if (frustrated.length) actions.push('- Personally reply to frustrated customers (' +
+      frustrated.map((t) => t.id).join(', ') + ') — calm, specific, with a next-update time.');
+    if (s.p1) actions.push('- Keep P1 SLA clocks in view; warn L2 early if breach looks likely.');
+    if (!actions.length) actions.push('- Queue is healthy; work oldest first and watch SLA clocks.');
+    return lines.concat(actions).join('\n');
+  }
+
   const api = {
     escapeHtml, slaMatrix, lookupSla, filterTickets,
     formatCountdown, slaStatus, computeStats, formatEscalation,
+    moodBucket, deriveTimeline, formatHandover,
   };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   global.SupportDeskLogic = api;
