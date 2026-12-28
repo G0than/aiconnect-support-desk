@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630" role="img" aria-label="SupportDesk preview">
+<defs><linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0b1120"/><stop offset="1" stop-color="#1e3a8a"/></linearGradient></defs>
+<rect width="1200" height="630" fill="url(#bg)"/>
+<circle cx="1050" cy="80" r="220" fill="#2563eb" opacity=".25"/><circle cx="120" cy="560" r="180" fill="#059669" opacity=".18"/>
+<text x="70" y="110" font-family="Segoe UI,Arial,sans-serif" font-size="58" font-weight="800" fill="#fff">🎧 SupportDesk</text>
+<text x="72" y="152" font-family="Segoe UI,Arial,sans-serif" font-size="25" fill="#bfdbfe">Customer Support &amp; Operations Hub — L1 workbench</text>
+<g font-family="Segoe UI,Arial,sans-serif">
+<rect x="70" y="195" width="640" height="360" rx="18" fill="#111827" stroke="#334155"/>
+<text x="100" y="240" font-size="21" font-weight="700" fill="#f1f5f9">L1 Ticket Queue · live SLA clocks</text>
+<g font-size="18">
+<rect x="100" y="262" width="580" height="58" rx="10" fill="#1e293b"/><text x="120" y="298" fill="#f1f5f9">SUP-1042 · Onboarding CSV import fails</text><text x="560" y="298" fill="#f87171" font-weight="700">18m left · P1</text>
+<rect x="100" y="332" width="580" height="58" rx="10" fill="#1e293b"/><text x="120" y="368" fill="#f1f5f9">SUP-1039 · SSO login loop after enable</text><text x="548" y="368" fill="#fbbf24" font-weight="700">1h 10m left · P2</text>
+<rect x="100" y="402" width="580" height="58" rx="10" fill="#1e293b"/><text x="120" y="438" fill="#f1f5f9">SUP-1035 · Sync toggle disabled</text><text x="548" y="438" fill="#34d399" font-weight="700">3h 40m left · P3</text>
+</g>
+<text x="100" y="510" font-size="17" fill="#94a3b8">Search with / · filter P1–P3 · click a ticket → escalation formatter</text>
+<rect x="740" y="195" width="390" height="360" rx="18" fill="#ffffff"/>
+<text x="770" y="240" font-size="21" font-weight="700" fill="#0f172a">SupportDesk Assistant</text>
+<rect x="770" y="262" width="330" height="74" rx="12" fill="#eff6ff"/><text x="790" y="292" font-size="17" fill="#1e3a8a">How do I write a clean</text><text x="790" y="316" font-size="17" fill="#1e3a8a">L2 bug escalation?</text>
+<rect x="770" y="352" width="330" height="110" rx="12" fill="#f8fafc" stroke="#e2e8f0"/><text x="790" y="384" font-size="17" fill="#334155">1. Reproduce in incognito</text><text x="790" y="410" font-size="17" fill="#334155">2. Capture console + HAR</text><text x="790" y="436" font-size="17" fill="#334155">3. Send structured summary</text>
+<text x="770" y="510" font-size="16" fill="#64748b">Embedded AI Connect chat · BYOK</text>
+</g>
+<text x="70" y="600" font-family="Segoe UI,Arial,sans-serif" font-size="19" fill="#cbd5e1">Built by Gautam Bhardwaj · SaaS Product Support · Salesforce CRM &amp; SLA ticketing</text>
+</svg>
