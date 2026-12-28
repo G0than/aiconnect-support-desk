@@ -3,7 +3,7 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>SupportDesk — Customer Support &amp; Operations Hub</title>
+    <title>SupportDesk — Customer Support &amp; Operations Hub</title>     <meta name="description" content="SupportDesk is an L1 support workbench by Gautam Bhardwaj: ticket triage, SLA calculator, reply macros and escalation formatter, built with AI Connect." />     <meta property="og:title" content="SupportDesk — Customer Support &amp; Operations Hub" />     <meta property="og:description" content="L1 ticket triage, SLA calculator, reply macros and escalation formatter, built with AI Connect." />     <meta property="og:type" content="website" />     <meta name="theme-color" content="#2563eb" />     <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🎧</text></svg>" />
 
     <!-- 3D workbench: pinned Three.js via CDN, no build step required -->
     <script type="importmap">
@@ -580,7 +580,7 @@
           transition: none;
         }
       }
-    </style>
+    :focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; } @media (max-width: 560px) { .row-2, .sla-card, .ops-strip { grid-template-columns: 1fr; } .tabs { flex-wrap: wrap; } .tab-btn { flex: 1 1 45%; } aiconnect-chat { --aic-inline-height: 440px; } } </style>
   </head>
   <body>
     <canvas id="scene3d" aria-hidden="true"></canvas>
@@ -595,21 +595,21 @@
         <div class="header-actions">
           <span class="badge"><span class="dot"></span>BYOK Privacy-First</span>
           <button type="button" class="view3d-btn" id="view3dBtn" aria-pressed="true">3D View: On</button>
-          <button type="button" class="theme-btn" id="themeBtn">Dark Mode</button>
+          <button type="button" class="theme-btn" id="themeBtn" aria-pressed="false">Dark Mode</button>
         </div>
       </header>
 
       <div class="grid">
         <section class="panel">
           <div class="tabs" role="tablist">
-            <button type="button" class="tab-btn" data-tab="queue">Ticket Queue</button>
-            <button type="button" class="tab-btn active" data-tab="guide">Guide &amp; Topics</button>
-            <button type="button" class="tab-btn" data-tab="replies">Replies &amp; SLA</button>
-            <button type="button" class="tab-btn" data-tab="escalate">Escalate (L1 &rarr; L2)</button>
+            <button type="button" class="tab-btn" id="tabbtn-queue" role="tab" aria-selected="false" aria-controls="tab-queue" data-tab="queue">Ticket Queue</button>
+            <button type="button" class="tab-btn active" id="tabbtn-guide" role="tab" aria-selected="true" aria-controls="tab-guide" data-tab="guide">Guide &amp; Topics</button>
+            <button type="button" class="tab-btn" id="tabbtn-replies" role="tab" aria-selected="false" aria-controls="tab-replies" data-tab="replies">Replies &amp; SLA</button>
+            <button type="button" class="tab-btn" id="tabbtn-escalate" role="tab" aria-selected="false" aria-controls="tab-escalate" data-tab="escalate">Escalate (L1 &rarr; L2)</button>
           </div>
 
           <div class="tab-body">
-            <div class="tab-pane" id="tab-queue">
+            <div class="tab-pane" id="tab-queue" role="tabpanel" aria-labelledby="tabbtn-queue">
               <div>
                 <h2>L1 Ticket Queue</h2>
                 <p class="sub">Sample tickets for triage practice. Select one to open it in the escalation formatter.</p>
@@ -618,14 +618,14 @@
                   <button type="button" class="chip-btn active" data-filter="all">All</button>
                   <button type="button" class="chip-btn" data-filter="P1">P1 only</button>
                   <button type="button" class="chip-btn" data-filter="P2">P2 only</button>
-                  <button type="button" class="chip-btn" data-filter="unassigned">Unassigned</button>
+                  <button type="button" class="chip-btn" data-filter="P3">P3 only</button> <button type="button" class="chip-btn" data-filter="unassigned">Unassigned</button>
                 </div>
                 <div class="queue" id="ticketQueue"></div>
                 <p class="t-note">Fictional demo data only — no customer information is used.</p>
               </div>
             </div>
 
-            <div class="tab-pane active" id="tab-guide">
+            <div class="tab-pane active" id="tab-guide" role="tabpanel" aria-labelledby="tabbtn-guide">
               <div>
                 <h2>Before You Ask: How Your AI Connection Works</h2>
                 <p class="sub">
@@ -667,7 +667,7 @@
               </div>
             </div>
 
-            <div class="tab-pane" id="tab-replies">
+            <div class="tab-pane" id="tab-replies" role="tabpanel" aria-labelledby="tabbtn-replies">
               <div>
                 <h2>SLA Priority Calculator</h2>
                 <p class="sub">Check response &amp; resolution targets before triaging incoming tickets.</p>
@@ -692,7 +692,7 @@
                 <div class="sla-card">
                   <div><span>First Response</span><strong id="slaFrt">30 mins</strong></div>
                   <div><span>Target Resolution</span><strong id="slaRes">4 hours</strong></div>
-                  <div><span>Escalation Path</span><strong id="slaOwner">L1 + On-Call L2</strong></div>
+                  <div><span>Escalation Path</span><strong id="slaOwner">L1 + L2 Queue</strong></div>
                 </div>
               </div>
 
@@ -720,7 +720,7 @@
               </div>
             </div>
 
-            <div class="tab-pane" id="tab-escalate">
+            <div class="tab-pane" id="tab-escalate" role="tabpanel" aria-labelledby="tabbtn-escalate">
               <div>
                 <h2 id="escalateHeading" tabindex="-1">Pre-Escalation Checklist</h2>
                 <p class="sub">Verify these L1 checks before handing a ticket to L2/Engineering.</p>
@@ -798,22 +798,22 @@
         document.querySelector('.frame-notice').hidden = false;
       }
 
-      const themeBtn = document.getElementById('themeBtn');
+      const themeBtn = document.getElementById('themeBtn'); const savedTheme = (() => { try { return localStorage.getItem('supportdesk-theme'); } catch (e) { return null; } })(); const initialTheme = savedTheme || (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'); document.documentElement.dataset.theme = initialTheme; themeBtn.textContent = initialTheme === 'dark' ? 'Light Mode' : 'Dark Mode'; themeBtn.setAttribute('aria-pressed', String(initialTheme === 'dark'));
       themeBtn.addEventListener('click', () => {
         const root = document.documentElement;
         const next = root.dataset.theme === 'dark' ? 'light' : 'dark';
         root.dataset.theme = next;
-        themeBtn.textContent = next === 'dark' ? 'Light Mode' : 'Dark Mode';
+        themeBtn.textContent = next === 'dark' ? 'Light Mode' : 'Dark Mode'; themeBtn.setAttribute('aria-pressed', String(next === 'dark')); try { localStorage.setItem('supportdesk-theme', next); } catch (e) {}
       });
 
       const tabBtns = document.querySelectorAll('.tab-btn');
-      const tabPanes = document.querySelectorAll('.tab-pane');
+      const tabPanes = document.querySelectorAll('.tab-pane'); document.querySelectorAll('.chip-btn').forEach((b) => b.setAttribute('aria-pressed', String(b.classList.contains('active')))); document.querySelector('.tabs').addEventListener('keydown', (e) => { const tabs = Array.from(tabBtns); const i = tabs.indexOf(document.activeElement); if (i < 0) return; let j = null; if (e.key === 'ArrowRight') j = (i + 1) % tabs.length; else if (e.key === 'ArrowLeft') j = (i - 1 + tabs.length) % tabs.length; else if (e.key === 'Home') j = 0; else if (e.key === 'End') j = tabs.length - 1; if (j !== null) { e.preventDefault(); tabs[j].focus(); tabs[j].click(); } });
       tabBtns.forEach((btn) => {
         btn.addEventListener('click', () => {
-          tabBtns.forEach((b) => b.classList.remove('active'));
+          tabBtns.forEach((b) => { b.classList.remove('active'); b.setAttribute('aria-selected', 'false'); });
           tabPanes.forEach((p) => p.classList.remove('active'));
           btn.classList.add('active');
-          document.getElementById('tab-' + btn.dataset.tab).classList.add('active');
+          document.getElementById('tab-' + btn.dataset.tab).classList.add('active'); btn.setAttribute('aria-selected', 'true');
         });
       });
 
@@ -828,12 +828,12 @@
         });
       }
 
-      const topicBtns = document.querySelectorAll('#topicChips .chip-btn');
+      function escapeHtml(value) { return String(value).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); } const topicBtns = document.querySelectorAll('#topicChips .chip-btn');
       const promptTextEl = document.getElementById('promptText');
       function setTopic(btn) {
-        topicBtns.forEach((b) => b.classList.remove('active'));
+        topicBtns.forEach((b) => { b.classList.remove('active'); b.setAttribute('aria-pressed', 'false'); });
         btn.classList.add('active');
-        promptTextEl.textContent = btn.dataset.prompt;
+        btn.setAttribute('aria-pressed', 'true'); promptTextEl.textContent = btn.dataset.prompt;
       }
       topicBtns.forEach((btn) => btn.addEventListener('click', () => setTopic(btn)));
       setTopic(topicBtns[0]);
@@ -890,9 +890,9 @@
 
       replyBtns.forEach((btn) => {
         btn.addEventListener('click', () => {
-          replyBtns.forEach((b) => b.classList.remove('active'));
+          replyBtns.forEach((b) => { b.classList.remove('active'); b.setAttribute('aria-pressed', 'false'); });
           btn.classList.add('active');
-          activeTpl = btn.dataset.tpl;
+          btn.setAttribute('aria-pressed', 'true'); activeTpl = btn.dataset.tpl;
           updateReply();
         });
       });
@@ -950,7 +950,7 @@
           [sampleTickets.length, 'Open tickets'],
           [p1, 'P1 priority'],
           [`${breached} / ${unassigned}`, 'Breached / unassigned'],
-        ].map(([n, l]) => `<div class="op-stat"><strong>${n}</strong><span>${l}</span></div>`).join('');
+        ].map(([n, l]) => `<div class="op-stat"><strong>${escapeHtml(n)}</strong><span>${escapeHtml(l)}</span></div>`).join('');
       }
 
       function renderQueue() {
@@ -960,9 +960,9 @@
               : t.sev === queueFilter
         );
         queueEl.innerHTML = list.map((t) => `
-          <button type="button" class="ticket-card" data-id="${t.id}">
-            <span><span class="t-title">${t.id} · ${t.title}</span><span class="t-meta">${t.plan} · ${t.owner} · ${t.sla}</span></span>
-            <span class="prio ${t.sev.toLowerCase()}">${t.sev}</span>
+          <button type="button" class="ticket-card" data-id="${escapeHtml(t.id)}">
+            <span><span class="t-title">${escapeHtml(t.id)} · ${escapeHtml(t.title)}</span><span class="t-meta">${escapeHtml(t.plan)} · ${escapeHtml(t.owner)} · ${escapeHtml(t.sla)}</span></span>
+            <span class="prio ${t.sev.toLowerCase()}">${escapeHtml(t.sev)}</span>
           </button>`).join('');
         queueEl.querySelectorAll('.ticket-card').forEach((btn) =>
           btn.addEventListener('click', () => openTicket(btn.dataset.id))
@@ -983,14 +983,14 @@
         document.getElementById('errCode').value = t.err;
         document.getElementById('repro').value = t.repro;
         updateTicketPreview();
-        document.querySelectorAll('.chk').forEach((chk) => { chk.checked = false; }); updateTicketPreview(); const planMap = { Enterprise: 'Enterprise', 'Pro / Growth': 'Pro / Growth', Pro: 'Pro / Growth', 'Starter / Free': 'Starter / Free', Starter: 'Starter / Free' }; document.getElementById('planTier').value = planMap[t.plan] || t.plan; document.getElementById('slaSeverity').value = t.sev; updateSla(); document.getElementById('ticketNum').value = t.id; updateReply(); document.querySelector('.tab-btn[data-tab="escalate"]').click(); document.getElementById('escalateHeading').focus();
+        document.querySelectorAll('.chk').forEach((chk) => { chk.checked = false; }); updateTicketPreview(); const planMap = { Enterprise: 'Enterprise', 'Pro / Growth': 'Pro', Pro: 'Pro / Growth', 'Starter / Free': 'Starter', Starter: 'Starter / Free' }; document.getElementById('planTier').value = planMap[t.plan] || t.plan; document.getElementById('slaSeverity').value = t.sev; updateSla(); document.getElementById('ticketNum').value = t.id; updateReply(); document.querySelector('.tab-btn[data-tab="escalate"]').click(); document.getElementById('escalateHeading').focus();
       }
 
       document.getElementById('queueFilters').addEventListener('click', (e) => {
         const btn = e.target.closest('.chip-btn');
         if (!btn) return;
         queueFilter = btn.dataset.filter;
-        document.querySelectorAll('#queueFilters .chip-btn').forEach((b) => b.classList.remove('active'));
+        document.querySelectorAll('#queueFilters .chip-btn').forEach((b) => { b.classList.remove('active'); b.setAttribute('aria-pressed', 'false'); }); btn.setAttribute('aria-pressed', 'true');
         btn.classList.add('active');
         renderQueue();
       });
