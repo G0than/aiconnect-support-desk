@@ -1,0 +1,1 @@
+{"author":"Gautam Bhardwaj","description":"SupportDesk — L1 customer support & operations workbench built with @tensorpass/aiconnect-elements. No build step, no backend, no dependencies.","license":"MIT","name":"aiconnect-support-desk","private":true,"scripts":{"start":"python3 -m http.server 8080","test":"node --test"},"version":"1.0.0"}
