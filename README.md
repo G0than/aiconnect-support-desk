@@ -4,7 +4,7 @@
 
 **[Live demo](https://g0than.github.io/aiconnect-support-desk/)** · Built by **[Gautam Bhardwaj](https://github.com/G0than)** · SaaS Product Support · Salesforce CRM & SLA ticketing · Remote, India
 
-![SupportDesk ticket queue](docs/screenshot.png)
+![SupportDesk ticket queue](docs/preview.svg)
 
 An L1 support workbench with the layout of a real agent tool — sidebar with saved views, a dense ticket table, and a detail column. It shows how I work a queue: triage tickets against **live SLA countdowns**, check response/resolution targets, send clear customer replies, and hand engineering a structured escalation — with an embedded AI assistant for guided troubleshooting. No build step, no backend, no dependencies. All ticket data is fictional demo data.
 
