@@ -124,3 +124,19 @@ test('formatHandover summarises urgency, owners and next actions', () => {
   assert.match(out, /frustrated customers \(SUP-1042, SUP-1031\)/);
   assert.match(formatHandover([], now), /Queue is clear/);
 });
+
+test('queue rendering does not shadow the i18n t() helper (regression: empty table)', () => {
+  const fs = require('node:fs');
+  const path = require('node:path');
+  const app = fs.readFileSync(path.join(__dirname, '..', 'app.js'), 'utf8');
+  const html = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
+  // Render target exists and renderQueue runs on init.
+  assert.match(html, /id="ticketQueue"/);
+  assert.match(app, /getElementById\('ticketQueue'\)/);
+  assert.match(app, /renderOps\(\);\s*\nrenderQueue\(\);/);
+  // The ticket map parameter must not be named `t`: inside the row template
+  // t('mood_…') / t('unassigned') call the i18n helper, and a ticket object
+  // named `t` shadows it, throwing "t is not a function" so no rows render.
+  assert.doesNotMatch(app, /list\.map\(\(t\) =>/);
+  assert.match(app, /list\.map\(\(ticket\) =>/);
+});
