@@ -722,10 +722,10 @@
 
             <div class="tab-pane" id="tab-escalate">
               <div>
-                <h2>Pre-Escalation Checklist</h2>
+                <h2 id="escalateHeading" tabindex="-1">Pre-Escalation Checklist</h2>
                 <p class="sub">Verify these L1 checks before handing a ticket to L2/Engineering.</p>
                 <div class="checklist">
-                  <label class="check-item"><input type="checkbox" class="chk" value="Reproduced in clean/incognito browser" checked /> Reproduced in Incognito</label>
+                  <label class="check-item"><input type="checkbox" class="chk" value="Reproduced in clean/incognito browser" /> Reproduced in Incognito</label>
                   <label class="check-item"><input type="checkbox" class="chk" value="Checked DevTools Console & Network tab" /> Checked Console / Network</label>
                   <label class="check-item"><input type="checkbox" class="chk" value="Verified user role & permissions" /> Verified Permissions</label>
                   <label class="check-item"><input type="checkbox" class="chk" value="Attached screenshot or HAR log" /> Attached Screenshot / HAR</label>
@@ -820,11 +820,11 @@
       function bindCopy(btnId, getText, defaultLabel) {
         const btn = document.getElementById(btnId);
         btn.addEventListener('click', async () => {
-          await navigator.clipboard.writeText(getText());
+          try { await navigator.clipboard.writeText(getText()); } catch (e) { btn.textContent = 'Copy failed — select text manually'; setTimeout(() => { btn.textContent = defaultLabel; }, 1800); return; }
           btn.textContent = 'Copied!';
           setTimeout(() => {
             btn.textContent = defaultLabel;
-          }, 1500);
+          }, 1800);
         });
       }
 
@@ -983,7 +983,7 @@
         document.getElementById('errCode').value = t.err;
         document.getElementById('repro').value = t.repro;
         updateTicketPreview();
-        document.querySelector('.tab-btn[data-tab="escalate"]').click();
+        document.querySelectorAll('.chk').forEach((chk) => { chk.checked = false; }); updateTicketPreview(); const planMap = { Enterprise: 'Enterprise', 'Pro / Growth': 'Pro / Growth', Pro: 'Pro / Growth', 'Starter / Free': 'Starter / Free', Starter: 'Starter / Free' }; document.getElementById('planTier').value = planMap[t.plan] || t.plan; document.getElementById('slaSeverity').value = t.sev; updateSla(); document.getElementById('ticketNum').value = t.id; updateReply(); document.querySelector('.tab-btn[data-tab="escalate"]').click(); document.getElementById('escalateHeading').focus();
       }
 
       document.getElementById('queueFilters').addEventListener('click', (e) => {
