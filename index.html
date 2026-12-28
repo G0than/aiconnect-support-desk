@@ -3,17 +3,14 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>SupportDesk — Customer Support &amp; Operations Hub</title>     <meta name="description" content="SupportDesk is an L1 support workbench by Gautam Bhardwaj: ticket triage, SLA calculator, reply macros and escalation formatter, built with AI Connect." />     <meta property="og:title" content="SupportDesk — Customer Support &amp; Operations Hub" />     <meta property="og:description" content="L1 ticket triage, SLA calculator, reply macros and escalation formatter, built with AI Connect." />     <meta property="og:type" content="website" />     <meta property="og:image" content="https://g0than.github.io/aiconnect-support-desk/docs/preview.svg" />     <meta name="theme-color" content="#2563eb" />     <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🎧</text></svg>" />
-
-    <!-- 3D workbench: pinned Three.js via CDN, no build step required -->
-    <script type="importmap">
-      {
-        "imports": {
-          "three": "https://cdn.jsdelivr.net/npm/three@0.160.1/build/three.module.js"
-        }
-      }
-    </script>
-
+    <title>SupportDesk — L1 ticket queue</title>
+    <meta name="description" content="SupportDesk is an L1 support workbench by Gautam Bhardwaj: ticket triage, SLA tracking, reply macros and escalation notes. Demo data." />
+    <meta property="og:title" content="SupportDesk — L1 ticket queue" />
+    <meta property="og:description" content="L1 ticket triage, SLA tracking, reply macros and escalation notes. Demo data." />
+    <meta property="og:type" content="website" />
+    <meta property="og:image" content="https://g0than.github.io/aiconnect-support-desk/docs/preview.svg" />
+    <meta name="theme-color" content="#0f766e" />
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22><rect width=%2232%22 height=%2232%22 rx=%226%22 fill=%22%230f766e%22/><text x=%2216%22 y=%2221%22 font-family=%22sans-serif%22 font-size=%2213%22 font-weight=%22600%22 fill=%22white%22 text-anchor=%22middle%22>SD</text></svg>" />
     <script
       src="https://cdn.jsdelivr.net/npm/@tensorpass/aiconnect-elements@0.1/dist/aiconnect-elements.js"
       defer
@@ -21,242 +18,251 @@
     <link rel="stylesheet" href="styles.css" />
   </head>
   <body>
-    <canvas id="scene3d" aria-hidden="true"></canvas>
-    <div class="wrap">
-      <header>
+    <div class="app">
+      <aside class="sidebar">
         <div class="brand">
-          <h1>SupportDesk — Customer Support &amp; Operations Hub</h1>
-          <p data-i18n="subtitle">
-            Self-service helpdesk &amp; L1 operations workbench powered by TensorPass AI Connect.
-          </p>
+          <span class="brand-mark" aria-hidden="true">SD</span>
+          <span class="brand-meta"><span class="brand-name">SupportDesk</span><small>L1 workspace</small></span>
         </div>
-        <div class="header-actions">
-          <span class="badge"><span class="dot"></span>BYOK Privacy-First</span>
-          <button type="button" class="tour-btn" id="tourBtn" data-i18n="tourBtn">▶ Take the tour</button>
-          <button type="button" class="theme-btn" id="langBtn" aria-pressed="false" title="Switch language / भाषा बदलें">हिंदी</button>
-          <button type="button" class="view3d-btn" id="view3dBtn" aria-pressed="true">3D View: On</button>
-          <button type="button" class="theme-btn" id="themeBtn" aria-pressed="false">Dark Mode</button>
+        <nav class="tabs" role="tablist" aria-label="Sections">
+          <button type="button" class="tab-btn" id="tabbtn-queue" role="tab" aria-selected="false" aria-controls="tab-queue" data-tab="queue">
+            <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 3h12M2 8h12M2 13h7" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+            <span data-i18n="tabQueue">Ticket Queue</span><span class="nav-count" id="navQueueCount"></span>
+          </button>
+          <button type="button" class="tab-btn active" id="tabbtn-guide" role="tab" aria-selected="true" aria-controls="tab-guide" data-tab="guide">
+            <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 2h8l2 2v10H3zM5.5 6h5M5.5 9h5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/></svg>
+            <span data-i18n="tabGuide">Guide &amp; Topics</span>
+          </button>
+          <button type="button" class="tab-btn" id="tabbtn-replies" role="tab" aria-selected="false" aria-controls="tab-replies" data-tab="replies">
+            <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2v12M2 8h12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" opacity="0"/><circle cx="8" cy="8" r="6" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M8 5v3l2 2" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+            <span data-i18n="tabReplies">Replies &amp; SLA</span>
+          </button>
+          <button type="button" class="tab-btn" id="tabbtn-escalate" role="tab" aria-selected="false" aria-controls="tab-escalate" data-tab="escalate">
+            <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 13V3M4.5 6.5 8 3l3.5 3.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            <span data-i18n="tabEscalate">Escalate (L1 &rarr; L2)</span>
+          </button>
+          <a class="nav-link" href="#chatPanel">
+            <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 3h12v8H6l-3 3v-3H2z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg>
+            <span>Assistant</span>
+          </a>
+        </nav>
+        <div class="views">
+          <p class="views-label">Views</p>
+          <button type="button" class="view-btn active" data-filter="all">All tickets <span class="nav-count" data-count="all"></span></button>
+          <button type="button" class="view-btn" data-filter="unassigned">Unassigned <span class="nav-count" data-count="unassigned"></span></button>
+          <button type="button" class="view-btn" data-filter="P1">P1 <span class="nav-count" data-count="P1"></span></button>
+          <button type="button" class="view-btn" data-filter="frustrated">Frustrated <span class="nav-count" data-count="frustrated"></span></button>
         </div>
-      </header>
-
-      <div class="stats-strip" id="statsStrip" aria-label="Queue statistics"></div>
-
-      <div class="grid">
-        <section class="panel">
-          <div class="tabs" role="tablist">
-            <button type="button" class="tab-btn" id="tabbtn-queue" role="tab" aria-selected="false" aria-controls="tab-queue" data-tab="queue" data-i18n="tabQueue">Ticket Queue</button>
-            <button type="button" class="tab-btn active" id="tabbtn-guide" role="tab" aria-selected="true" aria-controls="tab-guide" data-tab="guide" data-i18n="tabGuide">Guide &amp; Topics</button>
-            <button type="button" class="tab-btn" id="tabbtn-replies" role="tab" aria-selected="false" aria-controls="tab-replies" data-tab="replies" data-i18n="tabReplies">Replies &amp; SLA</button>
-            <button type="button" class="tab-btn" id="tabbtn-escalate" role="tab" aria-selected="false" aria-controls="tab-escalate" data-tab="escalate" data-i18n="tabEscalate">Escalate (L1 &rarr; L2)</button>
+        <div class="sidebar-foot">
+          <div class="foot-row">
+            <button type="button" class="plain-btn" id="langBtn" aria-pressed="false" title="Switch language / भाषा बदलें">हिंदी</button>
+            <button type="button" class="plain-btn" id="themeBtn" aria-pressed="false">Dark Mode</button>
           </div>
+          <div class="user-chip">
+            <span class="avatar" aria-hidden="true">GB</span>
+            <span class="user-meta"><strong>Gautam B.</strong><small>L1 Support</small></span>
+          </div>
+        </div>
+      </aside>
 
-          <div class="tab-body">
+      <div class="main">
+        <header class="topbar">
+          <div class="topbar-title">
+            <h1>SupportDesk</h1>
+            <span class="topbar-context" id="topbarContext"></span>
+            <p class="sr-only" data-i18n="subtitle">L1 ticket triage, SLA tracking and escalation notes — demo data.</p>
+          </div>
+          <div class="search-row">
+            <label class="sr-only" for="ticketSearch">Search tickets</label>
+            <input type="search" id="ticketSearch" placeholder="Search tickets" autocomplete="off" />
+            <kbd class="kbd" title="Press / anywhere to jump to search">/</kbd>
+          </div>
+          <button type="button" class="btn" id="tourBtn" data-i18n="tourBtn">Take the tour</button>
+        </header>
+
+        <div class="stats-strip" id="statsStrip" aria-label="Queue statistics"></div>
+
+        <div class="content">
+          <section class="panel">
             <div class="tab-pane" id="tab-queue" role="tabpanel" aria-labelledby="tabbtn-queue">
-              <div>
+              <div class="pane-head">
                 <h2 data-i18n="queueTitle">L1 Ticket Queue</h2>
                 <p class="sub" data-i18n="queueSub">Sample tickets for triage practice. Select one to open it in the escalation formatter.</p>
-                <div class="ops-strip" id="opsStrip"></div>
-                <div class="search-row">
-                  <label class="search-label" for="ticketSearch">Search tickets</label>
-                  <input type="search" id="ticketSearch" placeholder="Search by ID, title, plan or owner…" autocomplete="off" />
-                  <kbd class="kbd" title="Press / anywhere to jump to search">/</kbd>
+              </div>
+              <div class="ops-strip" id="opsStrip"></div>
+              <div class="filters" id="queueFilters">
+                <button type="button" class="chip-btn active" data-filter="all">All <span class="fcount" data-count="all"></span></button>
+                <button type="button" class="chip-btn" data-filter="P1">P1 <span class="fcount" data-count="P1"></span></button>
+                <button type="button" class="chip-btn" data-filter="P2">P2 <span class="fcount" data-count="P2"></span></button>
+                <button type="button" class="chip-btn" data-filter="P3">P3 <span class="fcount" data-count="P3"></span></button>
+                <button type="button" class="chip-btn" data-filter="unassigned"><span data-i18n="unassigned">Unassigned</span> <span class="fcount" data-count="unassigned"></span></button>
+                <button type="button" class="chip-btn" data-filter="frustrated"><span data-i18n="frustratedOnly">Frustrated customers</span> <span class="fcount" data-count="frustrated"></span></button>
+              </div>
+              <div class="queue-head" aria-hidden="true">
+                <span>Ticket</span><span>Subject</span><span>Customer</span><span>Priority</span><span>Mood</span><span>SLA remaining</span><span>Assignee</span>
+              </div>
+              <div class="queue" id="ticketQueue"></div>
+              <p class="t-note" data-i18n="demoNote">Fictional demo data only — no customer information is used.</p>
+              <div class="detail-panel" id="ticketTimelineQueue" aria-live="polite"></div>
+              <div class="detail-panel handover-panel">
+                <h3 data-i18n="handoverTitle">Shift handover note</h3>
+                <p class="sub" data-i18n="handoverSub">Builds the note for the next shift from the current queue.</p>
+                <div class="panel-actions">
+                  <button type="button" class="btn btn-primary" id="handoverBtn" data-i18n="handoverBtn">Generate handover</button>
+                  <button type="button" class="btn" id="copyHandoverBtn" data-i18n="copyHandover">Copy handover</button>
                 </div>
-                <div class="filters" id="queueFilters">
-                  <button type="button" class="chip-btn active" data-filter="all">All</button>
-                  <button type="button" class="chip-btn" data-filter="P1">P1 only</button>
-                  <button type="button" class="chip-btn" data-filter="P2">P2 only</button>
-                  <button type="button" class="chip-btn" data-filter="P3">P3 only</button> <button type="button" class="chip-btn" data-filter="unassigned" data-i18n="unassigned">Unassigned</button>
-                  <button type="button" class="chip-btn" data-filter="frustrated" data-i18n="frustratedOnly">Frustrated customers</button>
-                </div>
-                <div class="queue" id="ticketQueue"></div>
-                <p class="t-note" data-i18n="demoNote">Fictional demo data only — no customer information is used.</p>
-                <div class="detail-panel" id="ticketTimelineQueue" aria-live="polite"></div>
-                <div class="detail-panel handover-panel">
-                  <h3 data-i18n="handoverTitle">Shift handover note</h3>
-                  <p class="sub" data-i18n="handoverSub">One click builds the note for the next shift — urgent tickets first, owners and next actions included.</p>
-                  <div class="panel-actions">
-                    <button type="button" class="btn" id="handoverBtn" data-i18n="handoverBtn">Generate handover</button>
-                    <button type="button" class="btn btn-ghost" id="copyHandoverBtn" data-i18n="copyHandover">Copy handover</button>
-                  </div>
-                  <pre class="output-box handover-out" id="handoverOut" tabindex="0"></pre>
-                </div>
+                <pre class="output-box handover-out" id="handoverOut" tabindex="0"></pre>
               </div>
             </div>
 
             <div class="tab-pane active" id="tab-guide" role="tabpanel" aria-labelledby="tabbtn-guide">
-              <div>
-                <h2 data-i18n="guideTitle">Before You Ask: How Your AI Connection Works</h2>
-                <p class="sub">
-                  Pick either sign-in option in the chat on the right. Your prompts run on your own AI account—no server key is shared.
-                </p>
-                <div class="compare">
-                  <div class="pill-box">
-                    <strong>AI Wallet (Extension / App)</strong>
-                    <span>Credentials stay inside your encrypted wallet vault. The site never sees or reads your key.</span>
-                  </div>
-                  <div class="pill-box">
-                    <strong>Direct OpenRouter Sign-In</strong>
-                    <span>No extension needed. Your session key stays in this browser tab's storage and can be revoked anytime.</span>
-                  </div>
+              <div class="pane-head">
+                <h2 data-i18n="guideTitle">Before you ask: how your AI connection works</h2>
+                <p class="sub">Pick either sign-in option in the assistant panel. Prompts run on your own AI account — no shared server key.</p>
+              </div>
+              <div class="compare">
+                <div class="pill-box">
+                  <strong>AI Wallet (extension / app)</strong>
+                  <span>Credentials stay in your encrypted wallet vault. This site never sees or reads your key.</span>
+                </div>
+                <div class="pill-box">
+                  <strong>Direct OpenRouter sign-in</strong>
+                  <span>No extension needed. The session key stays in this browser tab and can be revoked any time.</span>
                 </div>
               </div>
-
-              <div>
-                <h2>Quick Support Prompts</h2>
-                <p class="sub">Select a scenario and copy the prompt into SupportDesk Assistant.</p>
-                <div class="chips" id="topicChips">
-                  <button type="button" class="chip-btn active" data-prompt="My customer's onboarding CSV import is failing with duplicate email rows. What step-by-step checklist should I follow before escalating?">
-                    Onboarding &amp; CSV
-                  </button>
-                  <button type="button" class="chip-btn" data-prompt="A user cannot log in after enabling SSO. How should I troubleshoot browser cache, cookies, and account permissions in plain English?">
-                    Login &amp; SSO
-                  </button>
-                  <button type="button" class="chip-btn" data-prompt="An urgent ticket is 30 minutes from breaching its SLA while L2 engineering is busy. Draft a calm, transparent status update for the customer.">
-                    SLA &amp; Escalation
-                  </button>
-                  <button type="button" class="chip-btn" data-prompt="A customer insists a feature is broken, but it is a disabled workspace toggle. Write a polite response that guides them without blaming them.">
-                    Config vs Bug
-                  </button>
-                </div>
-                <div class="preview-box" style="margin-top: 10px;">
-                  <span id="promptText"></span>
-                  <button type="button" class="btn" id="copyPromptBtn">Copy</button>
-                </div>
+              <h3 class="section-title">Quick support prompts</h3>
+              <p class="sub">Select a scenario, copy the prompt, paste it into the assistant.</p>
+              <div class="chips" id="topicChips">
+                <button type="button" class="chip-btn active" data-prompt="My customer's onboarding CSV import is failing with duplicate email rows. What step-by-step checklist should I follow before escalating?">Onboarding &amp; CSV</button>
+                <button type="button" class="chip-btn" data-prompt="A user cannot log in after enabling SSO. How should I troubleshoot browser cache, cookies, and account permissions in plain English?">Login &amp; SSO</button>
+                <button type="button" class="chip-btn" data-prompt="An urgent ticket is 30 minutes from breaching its SLA while L2 engineering is busy. Draft a calm, transparent status update for the customer.">SLA &amp; escalation</button>
+                <button type="button" class="chip-btn" data-prompt="A customer insists a feature is broken, but it is a disabled workspace toggle. Write a polite response that guides them without blaming them.">Config vs bug</button>
+              </div>
+              <div class="preview-box">
+                <span id="promptText"></span>
+                <button type="button" class="btn" id="copyPromptBtn">Copy</button>
               </div>
             </div>
 
             <div class="tab-pane" id="tab-replies" role="tabpanel" aria-labelledby="tabbtn-replies">
-              <div>
-                <h2 data-i18n="slaTitle">SLA Priority Calculator</h2>
-                <p class="sub">Check response &amp; resolution targets before triaging incoming tickets.</p>
-                <div class="row-2" style="margin-bottom: 10px;">
-                  <label>
-                    Customer Plan
-                    <select id="planTier">
-                      <option value="Enterprise">Enterprise</option>
-                      <option value="Pro">Pro / Growth</option>
-                      <option value="Starter">Starter / Free</option>
-                    </select>
-                  </label>
-                  <label>
-                    Issue Severity
-                    <select id="slaSeverity">
-                      <option value="P1">P1 — Critical / Outage</option>
-                      <option value="P2" selected>P2 — Workflow Blocked</option>
-                      <option value="P3">P3 — General / How-To</option>
-                    </select>
-                  </label>
-                </div>
-                <div class="sla-card">
-                  <div><span>First Response</span><strong id="slaFrt">30 mins</strong></div>
-                  <div><span>Target Resolution</span><strong id="slaRes">4 hours</strong></div>
-                  <div><span>Escalation Path</span><strong id="slaOwner">L1 + L2 Queue</strong></div>
-                </div>
+              <div class="pane-head">
+                <h2 data-i18n="slaTitle">SLA priority calculator</h2>
+                <p class="sub">Response and resolution targets by plan and severity.</p>
+              </div>
+              <div class="row-2">
+                <label>Customer plan
+                  <select id="planTier">
+                    <option value="Enterprise">Enterprise</option>
+                    <option value="Pro">Pro / Growth</option>
+                    <option value="Starter">Starter / Free</option>
+                  </select>
+                </label>
+                <label>Issue severity
+                  <select id="slaSeverity">
+                    <option value="P1">P1 — Critical / outage</option>
+                    <option value="P2" selected>P2 — Workflow blocked</option>
+                    <option value="P3">P3 — General / how-to</option>
+                  </select>
+                </label>
+              </div>
+              <div class="sla-card">
+                <div><span>First response</span><strong id="slaFrt">30 mins</strong></div>
+                <div><span>Target resolution</span><strong id="slaRes">4 hours</strong></div>
+                <div><span>Escalation path</span><strong id="slaOwner">L1 + L2 queue</strong></div>
               </div>
 
-              <div>
-                <h2 data-i18n="repliesTitle">Canned Support Replies</h2>
-                <div class="row-2" style="margin-bottom: 8px;">
-                  <label>
-                    Customer Name
-                    <input type="text" id="custName" value="Alex" />
-                  </label>
-                  <label>
-                    Ticket #
-                    <input type="text" id="ticketNum" value="SUP-1042" />
-                  </label>
-                </div>
-                <div class="chips" id="replyChips" style="margin-bottom: 8px;">
-                  <button type="button" class="chip-btn active" data-tpl="onboarding">Delayed Onboarding</button>
-                  <button type="button" class="chip-btn" data-tpl="config">Config vs Bug</button>
-                  <button type="button" class="chip-btn" data-tpl="sla">SLA Update</button>
-                </div>
-                <div class="preview-box">
-                  <span id="replyPreview"></span>
-                  <button type="button" class="btn" id="copyReplyBtn">Copy</button>
-                </div>
+              <h3 class="section-title" data-i18n="repliesTitle">Canned support replies</h3>
+              <div class="row-2">
+                <label>Customer name
+                  <input type="text" id="custName" value="Alex" />
+                </label>
+                <label>Ticket #
+                  <input type="text" id="ticketNum" value="SUP-1042" />
+                </label>
+              </div>
+              <div class="chips" id="replyChips">
+                <button type="button" class="chip-btn active" data-tpl="onboarding">Delayed onboarding</button>
+                <button type="button" class="chip-btn" data-tpl="config">Config vs bug</button>
+                <button type="button" class="chip-btn" data-tpl="sla">SLA update</button>
+              </div>
+              <div class="preview-box">
+                <span id="replyPreview"></span>
+                <button type="button" class="btn" id="copyReplyBtn">Copy</button>
               </div>
             </div>
 
             <div class="tab-pane" id="tab-escalate" role="tabpanel" aria-labelledby="tabbtn-escalate">
-              <div>
-                <h2 id="escalateHeading" tabindex="-1" data-i18n="escalateTitle">Pre-Escalation Checklist</h2>
-                <p class="sub">Verify these L1 checks before handing a ticket to L2/Engineering.</p>
-                <div class="checklist">
-                  <label class="check-item"><input type="checkbox" class="chk" value="Reproduced in clean/incognito browser" /> Reproduced in Incognito</label>
-                  <label class="check-item"><input type="checkbox" class="chk" value="Checked DevTools Console & Network tab" /> Checked Console / Network</label>
-                  <label class="check-item"><input type="checkbox" class="chk" value="Verified user role & permissions" /> Verified Permissions</label>
-                  <label class="check-item"><input type="checkbox" class="chk" value="Attached screenshot or HAR log" /> Attached Screenshot / HAR</label>
-                </div>
+              <div class="pane-head">
+                <h2 id="escalateHeading" tabindex="-1" data-i18n="escalateTitle">Pre-escalation checklist</h2>
+                <p class="sub">Run these L1 checks before handing a ticket to L2 / engineering.</p>
               </div>
-
+              <div class="checklist">
+                <label class="check-item"><input type="checkbox" class="chk" value="Reproduced in clean/incognito browser" /> Reproduced in incognito</label>
+                <label class="check-item"><input type="checkbox" class="chk" value="Checked DevTools Console & Network tab" /> Checked console / network</label>
+                <label class="check-item"><input type="checkbox" class="chk" value="Verified user role & permissions" /> Verified permissions</label>
+                <label class="check-item"><input type="checkbox" class="chk" value="Attached screenshot or HAR log" /> Attached screenshot / HAR</label>
+              </div>
               <div class="row-2">
-                <label>
-                  Account / User ID
+                <label>Account / user ID
                   <input type="text" id="acctId" placeholder="e.g. ACCT-4821" />
                 </label>
-                <label>
-                  Environment
+                <label>Environment
                   <input type="text" id="env" placeholder="e.g. macOS / Chrome 131" />
                 </label>
               </div>
               <div class="row-2">
-                <label>
-                  Severity
+                <label>Severity
                   <select id="severity">
                     <option value="P2 - High (Workflow Blocked)">P2 - High (Workflow Blocked)</option>
                     <option value="P1 - Critical (Outage / SLA Risk)">P1 - Critical (Outage / SLA Risk)</option>
                     <option value="P3 - Normal (Workaround Available)">P3 - Normal (Workaround Available)</option>
                   </select>
                 </label>
-                <label>
-                  Error Code / Message
+                <label>Error code / message
                   <input type="text" id="errCode" placeholder="e.g. 401 Unauthorized on /api/sync" />
                 </label>
               </div>
-              <label>
-                Steps to Reproduce
+              <label>Steps to reproduce
                 <textarea id="repro" placeholder="1. Open Settings > Integrations&#10;2. Click Sync CRM&#10;3. Observe 401 error in Network tab"></textarea>
               </label>
-
               <div class="detail-panel" id="ticketTimelineEscalate" aria-live="polite"></div>
               <div class="output-box" id="ticketPreview"></div>
-              <div class="panel-actions" style="justify-content: flex-end;">
-                <button type="button" class="btn btn-ghost" id="printTicketBtn" data-i18n="printBtn">Print / Save PDF</button>
-                <button type="button" class="btn" id="copyTicketBtn" data-i18n="copyEscalation">Copy Escalation Summary</button>
+              <div class="panel-actions panel-actions-end">
+                <button type="button" class="btn" id="printTicketBtn" data-i18n="printBtn">Print / Save PDF</button>
+                <button type="button" class="btn btn-primary" id="copyTicketBtn" data-i18n="copyEscalation">Copy escalation summary</button>
               </div>
             </div>
-          </div>
-        </section>
+          </section>
 
-        <section class="chat-card">
-          <p class="frame-notice" hidden>
-            AI Wallet works on top-level tabs. Open this page in its own tab to connect with AI Wallet, or sign in via OpenRouter directly in the chat.
-          </p>
-          <div class="chat-fallback" id="chatFallback" hidden>
-            <strong>Assistant didn't load</strong>
-            <p>The embedded chat component couldn't be reached (network or CDN issue). Everything else on this page still works — ticket queue, SLA calculator, reply macros and the escalation formatter.</p>
-            <p><button type="button" class="btn" id="chatRetryBtn">Reload page</button>
-            <a href="https://tensorpass.app/docs" target="_blank" rel="noreferrer">AI Connect docs</a></p>
-          </div>
-          <aiconnect-chat
-            variant="inline"
-            heading="SupportDesk Assistant"
-            credit
-            system="You are a calm, practical SaaS Technical Support Specialist. Help users and L1 support agents troubleshoot onboarding, CRM data, browser/OS issues, and ticket escalations in clear, plain English using numbered steps."
-            suggestions='["How do I write a clean L2 bug escalation?", "Draft a calm reply for a delayed onboarding ticket", "Checklist for browser login issues"]'
-          ></aiconnect-chat>
-        </section>
+          <section class="chat-card" id="chatPanel">
+            <p class="frame-notice" hidden>
+              AI Wallet works on top-level tabs. Open this page in its own tab to connect with AI Wallet, or sign in via OpenRouter directly in the chat.
+            </p>
+            <div class="chat-fallback" id="chatFallback" hidden>
+              <strong>Assistant didn't load</strong>
+              <p>The embedded chat component couldn't be reached (network or CDN issue). The queue, SLA calculator, reply macros and escalation formatter still work.</p>
+              <p><button type="button" class="btn" id="chatRetryBtn">Reload page</button>
+              <a href="https://tensorpass.app/docs" target="_blank" rel="noreferrer">AI Connect docs</a></p>
+            </div>
+            <aiconnect-chat
+              variant="inline"
+              heading="SupportDesk Assistant"
+              credit
+              system="You are a calm, practical SaaS Technical Support Specialist. Help users and L1 support agents troubleshoot onboarding, CRM data, browser/OS issues, and ticket escalations in clear, plain English using numbered steps."
+              suggestions='["How do I write a clean L2 bug escalation?", "Draft a calm reply for a delayed onboarding ticket", "Checklist for browser login issues"]'
+            ></aiconnect-chat>
+          </section>
+        </div>
+
+        <footer>
+          <span>Press <kbd class="kbd">/</kbd> to search tickets · Built by Gautam Bhardwaj with @tensorpass/aiconnect-elements · Demo data only</span>
+          <span>
+            <a href="https://github.com/tensorpass/aiconnect" target="_blank" rel="noreferrer">AI Connect on GitHub</a>
+            ·
+            <a href="https://tensorpass.app/docs" target="_blank" rel="noreferrer">Docs</a>
+          </span>
+        </footer>
       </div>
-
-      <footer>
-        <span>Press <kbd class="kbd">/</kbd> to search tickets &middot; Built by <strong>Gautam Bhardwaj</strong> using <strong>@tensorpass/aiconnect-elements</strong></span>
-        <span>
-          <a href="https://github.com/tensorpass/aiconnect" target="_blank" rel="noreferrer">AI Connect on GitHub</a>
-          &nbsp;&middot;&nbsp;
-          <a href="https://tensorpass.app/docs" target="_blank" rel="noreferrer">Docs</a>
-        </span>
-      </footer>
     </div>
 
     <div class="tour-overlay" id="tourOverlay" hidden>
@@ -266,10 +272,10 @@
         <p id="tourText" aria-live="polite"></p>
         <div class="tour-dots" id="tourDots" aria-hidden="true"></div>
         <div class="panel-actions tour-actions">
-          <button type="button" class="btn btn-ghost" id="tourSkipBtn">Skip tour</button>
+          <button type="button" class="btn" id="tourSkipBtn">Skip tour</button>
           <span class="tour-nav">
-            <button type="button" class="btn btn-ghost" id="tourBackBtn">Back</button>
-            <button type="button" class="btn" id="tourNextBtn">Next</button>
+            <button type="button" class="btn" id="tourBackBtn">Back</button>
+            <button type="button" class="btn btn-primary" id="tourNextBtn">Next</button>
           </span>
         </div>
       </div>
@@ -278,7 +284,5 @@
 
     <script src="logic.js"></script>
     <script src="app.js"></script>
-
-    <script type="module" src="scene.js"></script>
   </body>
 </html>

@@ -4,31 +4,31 @@ const { escapeHtml, slaMatrix, lookupSla, filterTickets, formatCountdown, slaSta
 /* ---- v2: Hindi/English i18n ---- */
 const I18N = {
   en: {
-    subtitle: 'Self-service helpdesk & L1 operations workbench powered by TensorPass AI Connect.',
-    tourBtn: '▶ Take the tour', tabQueue: 'Ticket Queue', tabGuide: 'Guide & Topics',
+    subtitle: 'L1 ticket triage, SLA tracking and escalation notes — demo data.',
+    tourBtn: 'Take the tour', tabQueue: 'Ticket Queue', tabGuide: 'Guide & Topics',
     tabReplies: 'Replies & SLA', tabEscalate: 'Escalate (L1 → L2)',
     queueTitle: 'L1 Ticket Queue',
     queueSub: 'Sample tickets for triage practice. Select one to open it in the escalation formatter.',
     unassigned: 'Unassigned', frustratedOnly: 'Frustrated customers',
     demoNote: 'Fictional demo data only — no customer information is used.',
-    guideTitle: 'Before You Ask: How Your AI Connection Works',
+    guideTitle: 'Before you ask: how your AI connection works',
     slaTitle: 'SLA Priority Calculator', repliesTitle: 'Canned Support Replies',
     escalateTitle: 'Pre-Escalation Checklist', copyEscalation: 'Copy Escalation Summary',
     printBtn: 'Print / Save PDF', handoverTitle: 'Shift handover note',
-    handoverSub: 'One click builds the note for the next shift — urgent tickets first, owners and next actions included.',
+    handoverSub: 'Builds the note for the next shift from the current queue.',
     handoverBtn: 'Generate handover', copyHandover: 'Copy handover',
     openTickets: 'Open tickets', p1Priority: 'P1 priority', slaBreached: 'SLA breached',
     avgSla: 'Avg SLA remaining', breachedUnassigned: 'Breached / unassigned',
     noMatch: 'No tickets match this filter / search.',
     mood_happy: 'Happy', mood_neutral: 'Neutral', mood_frustrated: 'Frustrated',
     copied: 'Copied!', copyFailed: 'Copy failed — select text manually',
-    timelineTitle: 'Ticket timeline', timelineHint: 'Select a ticket above to see its story.',
+    timelineTitle: 'Ticket timeline', timelineHint: 'Select a ticket to see its timeline.',
     darkMode: 'Dark Mode', lightMode: 'Light Mode',
-    searchPlaceholder: 'Search by ID, title, plan or owner…',
+    searchPlaceholder: 'Search tickets',
   },
   hi: {
-    subtitle: 'TensorPass AI Connect par chalne wala self-service helpdesk aur L1 operations workbench.',
-    tourBtn: '▶ टूर लें', tabQueue: 'टिकट कतार', tabGuide: 'गाइड और विषय',
+    subtitle: 'L1 टिकट ट्रायज, SLA ट्रैकिंग और एस्केलेशन नोट — डेमो डेटा।',
+    tourBtn: 'टूर लें', tabQueue: 'टिकट कतार', tabGuide: 'गाइड और विषय',
     tabReplies: 'जवाब और SLA', tabEscalate: 'एस्केलेट (L1 → L2)',
     queueTitle: 'L1 टिकट कतार',
     queueSub: 'ट्रायज अभ्यास के लिए नमूना टिकट। किसी एक को चुनें, वह एस्केलेशन फॉर्मैटर में खुल जाएगा।',
@@ -47,7 +47,7 @@ const I18N = {
     copied: 'कॉपी हो गया!', copyFailed: 'कॉपी नहीं हुआ — टेक्स्ट खुद चुनें',
     timelineTitle: 'टिकट की कहानी', timelineHint: 'कहानी देखने के लिए ऊपर से टिकट चुनें।',
     darkMode: 'डार्क मोड', lightMode: 'लाइट मोड',
-    searchPlaceholder: 'ID, शीर्षक, प्लान या मालिक से खोजें…',
+    searchPlaceholder: 'टिकट खोजें',
   },
 };
 let lang = 'en';
@@ -184,6 +184,7 @@ const sampleTickets = [
 const loadedAt = Date.now();
 sampleTickets.forEach((t) => { t.deadline = loadedAt + t.slaMinutes * 60000; });
 let queueFilter = 'all';
+let selectedTicketId = null;
 let queueQuery = '';
 const queueEl = document.getElementById('ticketQueue');
 const opsEl = document.getElementById('opsStrip');
@@ -196,25 +197,56 @@ function renderOps() {
     [s.p1, t('p1Priority'), s.p1 ? 'danger' : ''],
     [s.breached, t('slaBreached'), s.breached ? 'danger' : ''],
     [avg, t('avgSla'), ''],
-  ].map(([n, l, cls]) => `<div class="stat-card ${cls}"><strong>${escapeHtml(n)}</strong><span>${escapeHtml(l)}</span></div>`).join('');
-  opsEl.innerHTML = [
-    [s.open, t('openTickets')],
-    [s.p1, t('p1Priority')],
-    [`${s.breached} / ${s.unassigned}`, t('breachedUnassigned')]
-  ].map(([n, l]) => `<div class="op-stat"><strong>${escapeHtml(n)}</strong><span>${escapeHtml(l)}</span></div>`).join('');
+  ].map(([n, l, cls]) => `<div class="stat-card ${cls}"><span>${escapeHtml(l)}</span><strong>${escapeHtml(n)}</strong></div>`).join('');
+  opsEl.innerHTML = '';
+  const counts = {
+    all: sampleTickets.length,
+    P1: sampleTickets.filter((x) => x.sev === 'P1').length,
+    P2: sampleTickets.filter((x) => x.sev === 'P2').length,
+    P3: sampleTickets.filter((x) => x.sev === 'P3').length,
+    unassigned: s.unassigned,
+    frustrated: sampleTickets.filter((x) => moodBucket(x).key === 'frustrated').length,
+  };
+  document.querySelectorAll('[data-count]').forEach((el) => {
+    el.textContent = counts[el.dataset.count] ?? '';
+  });
+  const navCount = document.getElementById('navQueueCount');
+  if (navCount) navCount.textContent = s.open;
+  const ctx = document.getElementById('topbarContext');
+  if (ctx) ctx.textContent = s.open + ' open · ' + s.breached + ' breached · demo data';
 }
 
+function initials(name) {
+  return name.split(/[^A-Za-z0-9]+/).filter(Boolean).slice(0, 2)
+    .map((w) => w[0].toUpperCase()).join('') || '?';
+}
+function waitingLabel(ticket) {
+  const mins = ticket.ageMinutes + Math.floor((Date.now() - loadedAt) / 60000);
+  const h = Math.floor(mins / 60); const m = mins % 60;
+  return 'waiting ' + (h ? h + 'h ' : '') + m + 'm';
+}
 function renderQueue() {
   const list = filterTickets(sampleTickets, queueFilter, queueQuery);
-  queueEl.innerHTML = list.length ? list.map((t) => `
-    <button type="button" class="ticket-card" data-id="${escapeHtml(t.id)}">
-      <span><span class="t-title">${escapeHtml(t.id)} · ${escapeHtml(t.title)}</span><span class="t-meta">${escapeHtml(t.plan)} · ${escapeHtml(t.owner)} · <span class="sla-clock" data-deadline="${t.deadline}"></span></span></span>
-      <span class="ticket-badges"><span class="prio ${t.sev.toLowerCase()}">${escapeHtml(t.sev)}</span><span class="mood mood-${moodBucket(t).key}">${escapeHtml(t('mood_' + moodBucket(t).key))}${moodBucket(t).csat ? ' · CSAT ' + moodBucket(t).csat + '/5' : ''}</span></span>
-    </button>`).join('')
-    : '<p class="t-note">' + escapeHtml(t('noMatch')) + '</p>';
-  queueEl.querySelectorAll('.ticket-card').forEach((btn) =>
+  queueEl.innerHTML = list.length ? list.map((t) => {
+    const mood = moodBucket(t);
+    const unassigned = t.owner === 'Unassigned';
+    return `
+    <button type="button" class="ticket-row${t.id === selectedTicketId ? ' selected' : ''}" data-id="${escapeHtml(t.id)}" aria-label="${escapeHtml(t.id + ' ' + t.title)}">
+      <span class="t-id">${escapeHtml(t.id)}</span>
+      <span class="t-subject"><span class="t-title">${escapeHtml(t.title)}</span><span class="t-meta">${escapeHtml(waitingLabel(t))} · ${escapeHtml(t.plan)}</span></span>
+      <span class="t-customer"><span class="mini-avatar" aria-hidden="true">${escapeHtml(initials(t.acct))}</span>${escapeHtml(t.acct)}</span>
+      <span class="t-prio-cell"><span class="prio ${t.sev.toLowerCase()}">${escapeHtml(t.sev)}</span></span>
+      <span class="t-mood-cell"><span class="mood mood-${mood.key}">${escapeHtml(t('mood_' + mood.key))}</span></span>
+      <span class="t-sla-cell"><span class="sla-clock" data-deadline="${t.deadline}"></span></span>
+      <span class="t-owner${unassigned ? ' unassigned' : ''}">${unassigned ? escapeHtml(t('unassigned')) : '<span class="mini-avatar" aria-hidden="true">' + escapeHtml(initials(t.owner)) + '</span>' + escapeHtml(t.owner)}</span>
+    </button>`;
+  }).join('')
+    : '<p class="empty-state">' + escapeHtml(t('noMatch')) + ' <button type="button" class="btn" id="clearFiltersBtn">Clear search and filters</button></p>';
+  queueEl.querySelectorAll('.ticket-row').forEach((btn) =>
     btn.addEventListener('click', () => openTicket(btn.dataset.id))
   );
+  const clearBtn = document.getElementById('clearFiltersBtn');
+  if (clearBtn) clearBtn.addEventListener('click', () => setQueueFilter('all', true));
   tickSlaClocks();
 }
 
@@ -228,7 +260,6 @@ function tickSlaClocks() {
 }
 setInterval(() => { tickSlaClocks(); renderOps(); }, 1000);
 
-let selectedTicketId = null;
 function openTicket(id) {
   const t = sampleTickets.find((x) => x.id === id);
   if (!t) return;
@@ -248,14 +279,30 @@ function openTicket(id) {
   document.querySelectorAll('.chk').forEach((chk) => { chk.checked = false; }); updateTicketPreview(); const planMap = { Enterprise: 'Enterprise', 'Pro / Growth': 'Pro', Pro: 'Pro / Growth', 'Starter / Free': 'Starter', Starter: 'Starter / Free' }; document.getElementById('planTier').value = planMap[t.plan] || t.plan; document.getElementById('slaSeverity').value = t.sev; updateSla(); document.getElementById('ticketNum').value = t.id; updateReply(); document.querySelector('.tab-btn[data-tab="escalate"]').click(); document.getElementById('escalateHeading').focus();
 }
 
+function setQueueFilter(filter, clearSearch) {
+  queueFilter = filter;
+  if (clearSearch) {
+    queueQuery = '';
+    const si = document.getElementById('ticketSearch');
+    if (si) si.value = '';
+  }
+  document.querySelectorAll('#queueFilters .chip-btn, .view-btn').forEach((b) => {
+    const on = b.dataset.filter === filter;
+    b.classList.toggle('active', on);
+    b.setAttribute('aria-pressed', String(on));
+  });
+  renderQueue();
+}
 document.getElementById('queueFilters').addEventListener('click', (e) => {
   const btn = e.target.closest('.chip-btn');
-  if (!btn) return;
-  queueFilter = btn.dataset.filter;
-  document.querySelectorAll('#queueFilters .chip-btn').forEach((b) => { b.classList.remove('active'); b.setAttribute('aria-pressed', 'false'); }); btn.setAttribute('aria-pressed', 'true');
-  btn.classList.add('active');
-  renderQueue();
+  if (btn) setQueueFilter(btn.dataset.filter);
 });
+document.querySelectorAll('.view-btn').forEach((btn) =>
+  btn.addEventListener('click', () => {
+    document.querySelector('.tab-btn[data-tab="queue"]').click();
+    setQueueFilter(btn.dataset.filter);
+  })
+);
 
 const searchInput = document.getElementById('ticketSearch');
 searchInput.addEventListener('input', () => { queueQuery = searchInput.value; renderQueue(); });

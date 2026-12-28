@@ -1,20 +1,20 @@
-# 🎧 SupportDesk — Customer Support & Operations Hub
+# SupportDesk — L1 ticket queue
 
 [![Tests](https://github.com/G0than/aiconnect-support-desk/actions/workflows/test.yml/badge.svg)](https://github.com/G0than/aiconnect-support-desk/actions/workflows/test.yml)
 
-**▶ [Live demo](https://g0than.github.io/aiconnect-support-desk/)** · Built by **[Gautam Bhardwaj](https://github.com/G0than)** · SaaS Product Support · Salesforce CRM & SLA ticketing · Remote, India
+**[Live demo](https://g0than.github.io/aiconnect-support-desk/)** · Built by **[Gautam Bhardwaj](https://github.com/G0than)** · SaaS Product Support · Salesforce CRM & SLA ticketing · Remote, India
 
 ![SupportDesk preview: L1 ticket queue with live SLA countdowns next to the embedded SupportDesk Assistant chat](docs/preview.svg)
 
 > Preview graphic of the interface — open the [live demo](https://g0than.github.io/aiconnect-support-desk/) to use the real thing.
 
-An L1 support workbench that shows how I work a queue: triage tickets against **live SLA countdowns**, check response/resolution targets, send clear customer replies, and hand engineering a structured escalation — with an embedded AI assistant for guided troubleshooting. No build step, no backend, no dependencies. All ticket data is fictional demo data.
+An L1 support workbench with the layout of a real agent tool — sidebar with saved views, a dense ticket table, and a detail column. It shows how I work a queue: triage tickets against **live SLA countdowns**, check response/resolution targets, send clear customer replies, and hand engineering a structured escalation — with an embedded AI assistant for guided troubleshooting. No build step, no backend, no dependencies. All ticket data is fictional demo data.
 
 **Related open-source work:** [TensorPass AI Connect issue #810](https://github.com/tensorpass/aiconnect/issues/810) · [Pull request #811](https://github.com/tensorpass/aiconnect/pull/811) (rejecting negative `maxPages` in the bookshop example)
 
-## ✨ Features
+## Features
 
-- **▶ Guided tour** — a "Take the tour" button walks a first-time visitor through the stats, queue, search, timeline, handover, escalation, SLA tools and chat in seven steps (keyboard friendly, no library). New here? Start there.
+- **Guided tour** — a "Take the tour" button walks a first-time visitor through the stats, queue, search, timeline, handover, escalation, SLA tools and chat in seven steps (keyboard friendly, no library).
 - **Shift handover generator** — one click builds a copy-ready handover note from the live queue: urgent tickets first, unassigned owners called out, frustrated customers flagged, suggested next actions included.
 - **Ticket timeline** — select any ticket and see its story: created → first response → assigned → latest customer reply → SLA deadline, with the deadline state marked honestly.
 - **Customer mood / CSAT pills** — every ticket shows Happy / Neutral / Frustrated with its CSAT score, and the queue can filter straight to frustrated customers.
@@ -30,10 +30,9 @@ An L1 support workbench that shows how I work a queue: triage tickets against **
 - **Escalation formatter (L1 → L2)** — account, environment, severity, error, reproduction steps and an honest L1 checklist (nothing pre-ticked) rendered as a copy-ready summary.
 - **Embedded `<aiconnect-chat>`** — `@tensorpass/aiconnect-elements` Web Component via CDN, BYOK privacy-first; if the component can't load, the page shows a clear fallback instead of a blank box.
 - **Guide & Topics** — plain-language AI Wallet vs. Direct OpenRouter explainer plus one-click support prompts.
-- **3D workbench shell** — Three.js scene with pointer parallax, toggleable, with a still fallback for reduced motion / no WebGL.
 - **Accessible by default** — tab keyboard navigation (arrows/Home/End), `aria-pressed`/`aria-selected` states, visible focus rings, `prefers-reduced-motion` support, light/dark theme that persists and respects your system preference, responsive down to phone width.
 
-## 🚀 Run locally
+## Run locally
 
 Any static server works — there is no build step:
 
@@ -44,7 +43,7 @@ python3 -m http.server 8080
 
 Then open <http://localhost:8080/>.
 
-## 🧪 Run tests
+## Run tests
 
 The pure logic (SLA matrix, ticket filtering/search, countdown formatting, stats, HTML escaping, escalation formatting, customer mood, ticket timelines, shift handover) lives in `logic.js` — 11 tests, all passing, and is covered by dependency-free Node tests, also run by GitHub Actions on every push — the same file the page loads, so tests exercise production code:
 
@@ -52,27 +51,26 @@ The pure logic (SLA matrix, ticket filtering/search, countdown formatting, stats
 npm test        # node --test, no install needed
 ```
 
-## 🗂 Project structure
+## Project structure
 
 | File | What it does |
 |---|---|
-| `index.html` | Page markup, meta/OG tags, import map |
+| `index.html` | Page markup, meta/OG tags |
 | `styles.css` | Theme variables, layout, components, motion |
 | `logic.js` | Pure support logic (browser + Node, unit-tested) |
 | `app.js` | DOM wiring: tabs, queue, SLA clocks, macros, chat fallback, tour, timeline, handover, i18n, print |
-| `scene.js` | Three.js 3D workbench (ES module, graceful fallback) |
 | `tests/logic.test.js` | `node --test` suite for `logic.js` |
 | `docs/preview.svg` | README / social preview graphic |
 | `.github/workflows/test.yml` | CI: `npm test` on push / PR (Node 22) |
 
-## 🛠 Tech stack
+## Tech stack
 
-HTML · CSS custom properties · vanilla JavaScript (ES modules) · Three.js · `@tensorpass/aiconnect-elements` · GitHub Pages · Node's built-in test runner. Zero npm dependencies.
+HTML · CSS custom properties · vanilla JavaScript · `@tensorpass/aiconnect-elements` · GitHub Pages · Node's built-in test runner. Zero npm dependencies.
 
-## 💼 What this demonstrates for support roles
+## What this demonstrates for support roles
 
 Ticket triage under SLA pressure, knowing when to escalate vs. resolve at L1, writing customer replies that are calm and specific, documenting reproduction steps engineering can act on, and enough web fluency to build and test the tooling myself. It mirrors my day-to-day in Salesforce Service Cloud: queues, priorities, SLA clocks and clean hand-offs.
 
-## 📄 License
+## License
 
 [MIT](LICENSE) © 2026 Gautam Bhardwaj
