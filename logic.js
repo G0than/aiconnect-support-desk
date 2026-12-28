@@ -59,7 +59,14 @@
     const s = totalSeconds % 60;
     const pad = (n) => String(n).padStart(2, '0');
     const clock = h > 0 ? h + 'h ' + pad(m) + 'm' : m + 'm ' + pad(s) + 's';
-    return remainingMs < 0 ? 'Breached ' + clock + ' ago' : clock + ' left';
+    // Breached labels drop the seconds ("Breached 12m ago", not
+    // "Breached 12m 30s ago") so the SLA cell stays short enough to
+    // never crowd the assignee column; ticking seconds add no signal
+    // once a ticket is already past deadline.
+    if (remainingMs < 0) {
+      return 'Breached ' + (h > 0 ? clock : m + 'm') + ' ago';
+    }
+    return clock + ' left';
   }
 
   // Colour/status bucket as breach approaches.
@@ -203,12 +210,15 @@
     const e = input || {};
     if (e.key === 'Escape') return 'close';
     if (e.typing || e.modifier) return null;
+    // '?' is Shift+/ on most layouts; some browsers/automation report
+    // key '/' with shiftKey instead of '?', so accept both. Uppercase
+    // J/K/E (Caps Lock or Shift) mean the same as lowercase.
+    if (e.key === '?' || (e.key === '/' && e.shift)) return 'help';
     switch (e.key) {
       case '/': return 'search';
-      case '?': return 'help';
-      case 'j': return 'next';
-      case 'k': return 'prev';
-      case 'e': return 'escalate';
+      case 'j': case 'J': return 'next';
+      case 'k': case 'K': return 'prev';
+      case 'e': case 'E': return 'escalate';
       case 'Enter': return 'escalate';
       default: return null;
     }

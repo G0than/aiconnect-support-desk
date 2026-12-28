@@ -8,14 +8,14 @@
     <meta property="og:title" content="SupportDesk — L1 ticket queue" />
     <meta property="og:description" content="L1 ticket triage, SLA tracking, reply macros and escalation notes. Demo data." />
     <meta property="og:type" content="website" />
-    <meta property="og:image" content="https://g0than.github.io/aiconnect-support-desk/docs/preview.svg" />
+    <meta property="og:image" content="https://g0than.github.io/aiconnect-support-desk/docs/screenshot.png" />
     <meta name="theme-color" content="#0f766e" />
     <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22><rect width=%2232%22 height=%2232%22 rx=%226%22 fill=%22%230f766e%22/><text x=%2216%22 y=%2221%22 font-family=%22sans-serif%22 font-size=%2213%22 font-weight=%22600%22 fill=%22white%22 text-anchor=%22middle%22>SD</text></svg>" />
     <script
       src="https://cdn.jsdelivr.net/npm/@tensorpass/aiconnect-elements@0.1/dist/aiconnect-elements.js"
       defer
     ></script>
-    <link rel="stylesheet" href="styles.css" />
+    <link rel="stylesheet" href="styles.css?v=3" />
   </head>
   <body>
     <div class="app">
@@ -100,7 +100,7 @@
                 <button type="button" class="chip-btn" data-filter="frustrated"><span data-i18n="frustratedOnly">Frustrated customers</span> <span class="fcount" data-count="frustrated"></span></button>
               </div>
               <div class="queue-head" aria-hidden="true">
-                <span>Ticket</span><span>Subject</span><span>Customer</span><span>Priority</span><span>Mood</span><span>SLA remaining</span><span>Assignee</span>
+                <span class="qh-id">Ticket</span><span>Subject</span><span class="qh-customer">Customer</span><span>Priority</span><span class="qh-mood">Mood</span><span>SLA remaining</span><span>Assignee</span>
               </div>
               <div class="queue" id="ticketQueue"></div>
               <p class="t-note" data-i18n="demoNote">Fictional demo data only — no customer information is used.</p>
@@ -299,7 +299,7 @@
     <div class="toast-region" id="toastRegion" aria-live="polite" aria-atomic="false"></div>
     <div id="printSheet" aria-hidden="true"></div>
 
-    <script src="logic.js"></script>
-    <script src="app.js"></script>
+    <script src="logic.js?v=3"></script>
+    <script src="app.js?v=3"></script>
   </body>
 </html>

@@ -136,8 +136,10 @@ textarea{min-height:76px;resize:vertical;font-family:var(--mono);font-size:13px}
 .chips .chip-btn.active{background:var(--accent-soft);border-color:var(--accent)}
 
 /* ticket table */
-.queue-head,.ticket-row{display:grid;gap:8px;align-items:center;
-  grid-template-columns:84px minmax(0,1fr) 128px 64px 96px 148px 118px}
+.queue-head,.ticket-row{display:grid;gap:6px;align-items:center;
+  /* Every track can shrink (minmax(0,…)) so the row can never overflow
+     its pane and push the SLA text over the assignee, at any width. */
+  grid-template-columns:minmax(0,76px) minmax(0,1fr) minmax(0,118px) minmax(0,54px) minmax(0,92px) minmax(0,124px) minmax(0,104px)}
 .ticket-row>*{min-width:0}
 .queue-head{padding:8px 10px 6px;font-size:11px;font-weight:600;color:var(--faint);
   border-bottom:1px solid var(--border)}
@@ -146,6 +148,7 @@ textarea{min-height:76px;resize:vertical;font-family:var(--mono);font-size:13px}
   padding:6px 10px 6px 8px;font-size:13.5px;transition:background .12s ease}
 .ticket-row:hover{background:var(--hover)}
 .ticket-row.selected{background:var(--selected);border-left-color:var(--accent)}
+.ticket-row:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
 .t-id{font-family:var(--mono);font-size:12.5px;color:var(--muted)}
 .t-subject{min-width:0}
 .t-title{display:block;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -285,11 +288,18 @@ footer{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;
 }
 
 /* responsive */
-@media (max-width:1080px){
-  .content{grid-template-columns:1fr}
+@media (max-width:1280px){
+  /* Chat column stacks below the queue so the ticket table keeps the
+     full main-pane width instead of being squeezed beside it. */
+  .content{grid-template-columns:minmax(0,1fr)}
   .chat-card{position:static;border-left:0;border-top:1px solid var(--border);
     padding:14px 0 10px;margin-top:14px}
   .panel{padding-right:2px}
+}
+@media (max-width:900px){
+  /* Drop Customer + Mood columns before anything can overlap. */
+  .queue-head,.ticket-row{grid-template-columns:minmax(0,76px) minmax(0,1fr) minmax(0,54px) minmax(0,118px) minmax(0,100px)}
+  .qh-customer,.qh-mood,.t-customer,.t-mood-cell{display:none}
 }
 @media (max-width:760px){
   .app{grid-template-columns:1fr}
@@ -315,9 +325,9 @@ footer{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;
     grid-template-areas:"subject prio" "customer mood" "sla owner";row-gap:2px;padding:9px 10px 9px 8px}
   .t-id{display:none}
   .t-subject{grid-area:subject}
-  .t-customer{grid-area:customer}
+  .t-customer{grid-area:customer;display:flex}
   .t-prio-cell{grid-area:prio;text-align:right}
-  .t-mood-cell{grid-area:mood;text-align:right}
+  .t-mood-cell{grid-area:mood;text-align:right;display:block}
   .t-sla-cell{grid-area:sla;min-width:0}
   .t-owner{grid-area:owner;justify-content:flex-end;max-width:42vw}
   .stats-strip{margin:12px 12px 0}

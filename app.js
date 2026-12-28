@@ -396,7 +396,8 @@ document.addEventListener('keydown', (e) => {
   const el = document.activeElement || {};
   const typing = /INPUT|TEXTAREA|SELECT/.test(el.tagName || '') || el.isContentEditable;
   const action = shortcutForKey({
-    key: e.key, typing, modifier: e.ctrlKey || e.metaKey || e.altKey,
+    key: e.key, typing, shift: e.shiftKey,
+    modifier: e.ctrlKey || e.metaKey || e.altKey,
   });
   if (!action) return;
   if (action === 'close') {
