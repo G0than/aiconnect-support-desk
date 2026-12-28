@@ -1,4 +1,4 @@
-const { escapeHtml, slaMatrix, lookupSla, filterTickets, formatCountdown, slaStatus, computeStats, formatEscalation, moodBucket, deriveTimeline, formatHandover } = window.SupportDeskLogic;
+const { escapeHtml, slaMatrix, lookupSla, filterTickets, formatCountdown, slaStatus, computeStats, formatEscalation, moodBucket, deriveTimeline, formatHandover, shortcutForKey, moveSelection, slaAlerts } = window.SupportDeskLogic;
 
 
 /* ---- v2: Hindi/English i18n ---- */
@@ -25,6 +25,12 @@ const I18N = {
     timelineTitle: 'Ticket timeline', timelineHint: 'Select a ticket to see its timeline.',
     darkMode: 'Dark Mode', lightMode: 'Light Mode',
     searchPlaceholder: 'Search tickets',
+    shortcutsBtn: 'Shortcuts', shortcutsTitle: 'Keyboard shortcuts',
+    scMove: 'Move between tickets in the queue',
+    scEscalate: 'Open the selected ticket in the escalation formatter',
+    scSearch: 'Jump to ticket search', scHelp: 'Show this shortcuts panel',
+    scClose: 'Close panel / tour, or clear search', closeBtn: 'Close',
+    toastUnder15: 'SLA under 15m', toastBreached: 'SLA breached', dismiss: 'Dismiss',
   },
   hi: {
     subtitle: 'L1 टिकट ट्रायज, SLA ट्रैकिंग और एस्केलेशन नोट — डेमो डेटा।',
@@ -48,6 +54,12 @@ const I18N = {
     timelineTitle: 'टिकट की कहानी', timelineHint: 'कहानी देखने के लिए ऊपर से टिकट चुनें।',
     darkMode: 'डार्क मोड', lightMode: 'लाइट मोड',
     searchPlaceholder: 'टिकट खोजें',
+    shortcutsBtn: 'शॉर्टकट', shortcutsTitle: 'कीबोर्ड शॉर्टकट',
+    scMove: 'कतार में टिकटों के बीच चलें',
+    scEscalate: 'चुने हुए टिकट को एस्केलेशन फॉर्मैटर में खोलें',
+    scSearch: 'टिकट खोज पर जाएँ', scHelp: 'यह शॉर्टकट पैनल दिखाएँ',
+    scClose: 'पैनल / टूर बंद करें, या खोज साफ़ करें', closeBtn: 'बंद करें',
+    toastUnder15: 'SLA 15 मिनट से कम बचा', toastBreached: 'SLA टूट गया', dismiss: 'हटाएँ',
   },
 };
 let lang = 'en';
@@ -186,6 +198,7 @@ sampleTickets.forEach((t) => { t.deadline = loadedAt + t.slaMinutes * 60000; });
 let queueFilter = 'all';
 let selectedTicketId = null;
 let queueQuery = '';
+let visibleTicketIds = [];
 const queueEl = document.getElementById('ticketQueue');
 const opsEl = document.getElementById('opsStrip');
 
@@ -227,6 +240,7 @@ function waitingLabel(ticket) {
 }
 function renderQueue() {
   const list = filterTickets(sampleTickets, queueFilter, queueQuery);
+  visibleTicketIds = list.map((x) => x.id);
   // NOTE: the map parameter must not be named `t` — that would shadow the
   // i18n helper t(key) used below for mood/unassigned labels and throw
   // "t is not a function", leaving the queue table empty.
@@ -234,14 +248,14 @@ function renderQueue() {
     const mood = moodBucket(ticket);
     const unassigned = ticket.owner === 'Unassigned';
     return `
-    <button type="button" class="ticket-row${ticket.id === selectedTicketId ? ' selected' : ''}" data-id="${escapeHtml(ticket.id)}" aria-label="${escapeHtml(ticket.id + ' ' + ticket.title)}">
+    <button type="button" class="ticket-row${ticket.id === selectedTicketId ? ' selected' : ''}" data-id="${escapeHtml(ticket.id)}" aria-label="${escapeHtml(ticket.id + ' ' + ticket.title)}"${ticket.id === selectedTicketId ? ' aria-current="true"' : ''}>
       <span class="t-id">${escapeHtml(ticket.id)}</span>
       <span class="t-subject"><span class="t-title">${escapeHtml(ticket.title)}</span><span class="t-meta">${escapeHtml(waitingLabel(ticket))} · ${escapeHtml(ticket.plan)}</span></span>
       <span class="t-customer"><span class="mini-avatar" aria-hidden="true">${escapeHtml(initials(ticket.acct))}</span>${escapeHtml(ticket.acct)}</span>
       <span class="t-prio-cell"><span class="prio ${ticket.sev.toLowerCase()}">${escapeHtml(ticket.sev)}</span></span>
       <span class="t-mood-cell"><span class="mood mood-${mood.key}">${escapeHtml(t('mood_' + mood.key))}</span></span>
       <span class="t-sla-cell"><span class="sla-clock" data-deadline="${ticket.deadline}"></span></span>
-      <span class="t-owner${unassigned ? ' unassigned' : ''}">${unassigned ? escapeHtml(t('unassigned')) : '<span class="mini-avatar" aria-hidden="true">' + escapeHtml(initials(ticket.owner)) + '</span>' + escapeHtml(ticket.owner)}</span>
+      <span class="t-owner${unassigned ? ' unassigned' : ''}">${unassigned ? '<span class="t-owner-name">' + escapeHtml(t('unassigned')) + '</span>' : '<span class="mini-avatar" aria-hidden="true">' + escapeHtml(initials(ticket.owner)) + '</span><span class="t-owner-name">' + escapeHtml(ticket.owner) + '</span>'}</span>
     </button>`;
   }).join('')
     : '<p class="empty-state">' + escapeHtml(t('noMatch')) + ' <button type="button" class="btn" id="clearFiltersBtn">Clear search and filters</button></p>';
@@ -261,12 +275,59 @@ function tickSlaClocks() {
     el.className = 'sla-clock ' + slaStatus(remaining);
   });
 }
-setInterval(() => { tickSlaClocks(); renderOps(); }, 1000);
+/* SLA toasts: only on a real threshold crossing during this session.
+   The previous-tick map is seeded at load, so a ticket already breached
+   on arrival never toasts; SUP-1042 crossing under 15m does. */
+const prevRemainingById = {};
+sampleTickets.forEach((x) => { prevRemainingById[x.id] = x.deadline - Date.now(); });
+function showToast(kind, ticketId) {
+  const region = document.getElementById('toastRegion');
+  if (!region) return;
+  const toast = document.createElement('div');
+  toast.className = 'toast toast-' + kind;
+  toast.setAttribute('role', 'status');
+  const text = document.createElement('span');
+  text.className = 'toast-text';
+  text.textContent = ticketId + ' ' + t(kind === 'breached' ? 'toastBreached' : 'toastUnder15');
+  const close = document.createElement('button');
+  close.type = 'button';
+  close.className = 'toast-close';
+  close.textContent = '×';
+  close.setAttribute('aria-label', t('dismiss'));
+  const timer = setTimeout(() => toast.remove(), 8000);
+  close.addEventListener('click', () => { clearTimeout(timer); toast.remove(); });
+  toast.append(text, close);
+  region.appendChild(toast);
+  while (region.children.length > 3) region.firstElementChild.remove();
+}
+function checkSlaAlerts() {
+  const now = Date.now();
+  slaAlerts(sampleTickets, prevRemainingById, now)
+    .forEach((a) => showToast(a.kind, a.id));
+  sampleTickets.forEach((x) => { prevRemainingById[x.id] = x.deadline - now; });
+}
+setInterval(() => { tickSlaClocks(); renderOps(); checkSlaAlerts(); }, 1000);
+
+function selectTicket(id, focusRow) {
+  const ticket = sampleTickets.find((x) => x.id === id);
+  if (!ticket) return;
+  selectedTicketId = id;
+  renderQueue();
+  renderTimeline(ticket);
+  if (focusRow) {
+    const row = queueEl.querySelector('.ticket-row[data-id="' + id + '"]');
+    if (row) {
+      row.scrollIntoView({ block: 'nearest', behavior: reducedMotion() ? 'auto' : 'smooth' });
+      row.focus({ preventScroll: true });
+    }
+  }
+}
 
 function openTicket(id) {
   const t = sampleTickets.find((x) => x.id === id);
   if (!t) return;
   selectedTicketId = id;
+  renderQueue();
   renderTimeline(t);
   document.getElementById('acctId').value = t.acct;
   document.getElementById('env').value = t.env;
@@ -309,15 +370,66 @@ document.querySelectorAll('.view-btn').forEach((btn) =>
 
 const searchInput = document.getElementById('ticketSearch');
 searchInput.addEventListener('input', () => { queueQuery = searchInput.value; renderQueue(); });
+/* Shortcuts help panel */
+const helpOverlay = document.getElementById('helpOverlay');
+let helpReturnFocus = null;
+function openHelp() {
+  helpReturnFocus = document.activeElement;
+  helpOverlay.hidden = false;
+  document.getElementById('helpCloseBtn').focus();
+}
+function closeHelp() {
+  helpOverlay.hidden = true;
+  if (helpReturnFocus && helpReturnFocus.focus) helpReturnFocus.focus();
+}
+document.getElementById('shortcutsBtn').addEventListener('click', openHelp);
+document.getElementById('helpCloseBtn').addEventListener('click', closeHelp);
+helpOverlay.addEventListener('click', (e) => { if (e.target === helpOverlay) closeHelp(); });
+helpOverlay.addEventListener('keydown', (e) => {
+  if (e.key === 'Tab') {
+    e.preventDefault();
+    document.getElementById('helpCloseBtn').focus();
+  }
+});
+
 document.addEventListener('keydown', (e) => {
-  const tag = (document.activeElement || {}).tagName;
-  if (e.key === '/' && !/INPUT|TEXTAREA|SELECT/.test(tag || '')) {
+  const el = document.activeElement || {};
+  const typing = /INPUT|TEXTAREA|SELECT/.test(el.tagName || '') || el.isContentEditable;
+  const action = shortcutForKey({
+    key: e.key, typing, modifier: e.ctrlKey || e.metaKey || e.altKey,
+  });
+  if (!action) return;
+  if (action === 'close') {
+    if (!helpOverlay.hidden) { e.preventDefault(); closeHelp(); }
+    else if (!tourOverlay.hidden) { e.preventDefault(); endTour(); }
+    else if (document.activeElement === searchInput) {
+      searchInput.value = ''; queueQuery = ''; renderQueue(); searchInput.blur();
+    }
+    return;
+  }
+  if (!helpOverlay.hidden || !tourOverlay.hidden) return;
+  if (action === 'search') {
     e.preventDefault();
     document.querySelector('.tab-btn[data-tab="queue"]').click();
     searchInput.focus();
-  }
-  if (e.key === 'Escape' && document.activeElement === searchInput) {
-    searchInput.value = ''; queueQuery = ''; renderQueue(); searchInput.blur();
+  } else if (action === 'help') {
+    e.preventDefault();
+    openHelp();
+  } else if (action === 'next' || action === 'prev') {
+    e.preventDefault();
+    document.querySelector('.tab-btn[data-tab="queue"]').click();
+    const id = moveSelection(visibleTicketIds, selectedTicketId, action === 'next' ? 1 : -1);
+    if (id) selectTicket(id, true);
+  } else if (action === 'escalate') {
+    // Enter on a button/link keeps its native behaviour (a focused row
+    // already opens on Enter via click); only claim it elsewhere.
+    if (e.key === 'Enter' && el.closest && el.closest('button, a')) return;
+    e.preventDefault();
+    if (selectedTicketId) openTicket(selectedTicketId);
+    else if (visibleTicketIds.length) {
+      document.querySelector('.tab-btn[data-tab="queue"]').click();
+      selectTicket(visibleTicketIds[0], true);
+    }
   }
 });
 

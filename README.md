@@ -4,9 +4,7 @@
 
 **[Live demo](https://g0than.github.io/aiconnect-support-desk/)** · Built by **[Gautam Bhardwaj](https://github.com/G0than)** · SaaS Product Support · Salesforce CRM & SLA ticketing · Remote, India
 
-![SupportDesk preview: L1 ticket queue with live SLA countdowns next to the embedded SupportDesk Assistant chat](docs/preview.svg)
-
-> Preview graphic of the interface — open the [live demo](https://g0than.github.io/aiconnect-support-desk/) to use the real thing.
+![SupportDesk ticket queue](docs/screenshot.png)
 
 An L1 support workbench with the layout of a real agent tool — sidebar with saved views, a dense ticket table, and a detail column. It shows how I work a queue: triage tickets against **live SLA countdowns**, check response/resolution targets, send clear customer replies, and hand engineering a structured escalation — with an embedded AI assistant for guided troubleshooting. No build step, no backend, no dependencies. All ticket data is fictional demo data.
 
@@ -14,6 +12,8 @@ An L1 support workbench with the layout of a real agent tool — sidebar with sa
 
 ## Features
 
+- **Keyboard shortcuts** — <kbd>j</kbd>/<kbd>k</kbd> move between tickets, <kbd>Enter</kbd> or <kbd>e</kbd> opens the selected ticket in the escalation formatter, <kbd>/</kbd> jumps to search, <kbd>?</kbd> shows the shortcuts panel, <kbd>Esc</kbd> closes it. Shortcuts never fire while typing in a field.
+- **SLA toasts** — when a ticket crosses under 15 minutes left, or breaches, while the page is open, a small toast says so (bottom-right, dismissible). Nothing fires on page load for tickets that arrived already breached.
 - **Guided tour** — a "Take the tour" button walks a first-time visitor through the stats, queue, search, timeline, handover, escalation, SLA tools and chat in seven steps (keyboard friendly, no library).
 - **Shift handover generator** — one click builds a copy-ready handover note from the live queue: urgent tickets first, unassigned owners called out, frustrated customers flagged, suggested next actions included.
 - **Ticket timeline** — select any ticket and see its story: created → first response → assigned → latest customer reply → SLA deadline, with the deadline state marked honestly.
@@ -45,7 +45,7 @@ Then open <http://localhost:8080/>.
 
 ## Run tests
 
-The pure logic (SLA matrix, ticket filtering/search, countdown formatting, stats, HTML escaping, escalation formatting, customer mood, ticket timelines, shift handover) lives in `logic.js` — 12 tests, all passing, and is covered by dependency-free Node tests, also run by GitHub Actions on every push — the same file the page loads, so tests exercise production code:
+The pure logic (SLA matrix, ticket filtering/search, countdown formatting, stats, HTML escaping, escalation formatting, customer mood, ticket timelines, shift handover, keyboard-shortcut decisions, queue selection, SLA alert thresholds) lives in `logic.js` — 15 tests, all passing, and is covered by dependency-free Node tests, also run by GitHub Actions on every push — the same file the page loads, so tests exercise production code:
 
 ```bash
 npm test        # node --test, no install needed
@@ -58,9 +58,10 @@ npm test        # node --test, no install needed
 | `index.html` | Page markup, meta/OG tags |
 | `styles.css` | Theme variables, layout, components, motion |
 | `logic.js` | Pure support logic (browser + Node, unit-tested) |
-| `app.js` | DOM wiring: tabs, queue, SLA clocks, macros, chat fallback, tour, timeline, handover, i18n, print |
+| `app.js` | DOM wiring: tabs, queue, SLA clocks + toasts, macros, chat fallback, tour, timeline, handover, i18n, print, keyboard shortcuts |
 | `tests/logic.test.js` | `node --test` suite for `logic.js` |
-| `docs/preview.svg` | README / social preview graphic |
+| `docs/screenshot.png` | README screenshot of the live ticket queue |
+| `docs/preview.svg` | Fallback preview graphic |
 | `.github/workflows/test.yml` | CI: `npm test` on push / PR (Node 22) |
 
 ## Tech stack

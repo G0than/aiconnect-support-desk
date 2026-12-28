@@ -194,10 +194,67 @@
     return lines.concat(actions).join('\n');
   }
 
+  // ---- Keyboard shortcuts (pure decision, DOM wiring lives in app.js) ----
+  // Input: { key, typing, modifier } where typing means focus is in an
+  // input/textarea/select/contentEditable and modifier means Ctrl/Meta/Alt
+  // is held. Returns an action name or null. Escape always works so panels
+  // and search can be dismissed from anywhere.
+  function shortcutForKey(input) {
+    const e = input || {};
+    if (e.key === 'Escape') return 'close';
+    if (e.typing || e.modifier) return null;
+    switch (e.key) {
+      case '/': return 'search';
+      case '?': return 'help';
+      case 'j': return 'next';
+      case 'k': return 'prev';
+      case 'e': return 'escalate';
+      case 'Enter': return 'escalate';
+      default: return null;
+    }
+  }
+
+  // Move a selection through the visible ticket ids. With no current
+  // selection, j lands on the first row and k on the last. Movement clamps
+  // at the ends instead of wrapping, like a real inbox list.
+  function moveSelection(ids, selectedId, delta) {
+    if (!ids || !ids.length) return null;
+    const i = ids.indexOf(selectedId);
+    if (i < 0) return delta < 0 ? ids[ids.length - 1] : ids[0];
+    const j = Math.max(0, Math.min(ids.length - 1, i + delta));
+    return ids[j];
+  }
+
+  // ---- SLA toast thresholds ----
+  // Alerts fire only on an actual crossing observed during the session:
+  // remaining time passing 15 minutes (warning) or zero (breached).
+  // prevRemainingById holds the previous tick's remaining ms per ticket;
+  // a ticket with no previous value (first tick, already breached at load)
+  // never alerts, so nothing is faked on page load.
+  const SLA_WARN_MS = 15 * 60000;
+  function slaAlerts(tickets, prevRemainingById, now) {
+    const prev = prevRemainingById || {};
+    const alerts = [];
+    (tickets || []).forEach((ticket) => {
+      const before = prev[ticket.id];
+      if (typeof before !== 'number') return;
+      const remaining = remainingMs(ticket, now);
+      if (before > 0 && remaining <= 0) {
+        alerts.push({ id: ticket.id, kind: 'breached', remainingMs: remaining,
+          message: ticket.id + ' SLA breached' });
+      } else if (before > SLA_WARN_MS && remaining <= SLA_WARN_MS && remaining > 0) {
+        alerts.push({ id: ticket.id, kind: 'warning', remainingMs: remaining,
+          message: ticket.id + ' SLA under 15m' });
+      }
+    });
+    return alerts;
+  }
+
   const api = {
     escapeHtml, slaMatrix, lookupSla, filterTickets,
     formatCountdown, slaStatus, computeStats, formatEscalation,
     moodBucket, deriveTimeline, formatHandover,
+    shortcutForKey, moveSelection, slaAlerts, SLA_WARN_MS,
   };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   global.SupportDeskLogic = api;

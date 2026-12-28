@@ -136,8 +136,9 @@ textarea{min-height:76px;resize:vertical;font-family:var(--mono);font-size:13px}
 .chips .chip-btn.active{background:var(--accent-soft);border-color:var(--accent)}
 
 /* ticket table */
-.queue-head,.ticket-row{display:grid;gap:10px;align-items:center;
-  grid-template-columns:84px minmax(0,1fr) 150px 64px 110px 104px 118px}
+.queue-head,.ticket-row{display:grid;gap:8px;align-items:center;
+  grid-template-columns:84px minmax(0,1fr) 128px 64px 96px 148px 118px}
+.ticket-row>*{min-width:0}
 .queue-head{padding:8px 10px 6px;font-size:11px;font-weight:600;color:var(--faint);
   border-bottom:1px solid var(--border)}
 .ticket-row{width:100%;min-height:42px;text-align:left;cursor:pointer;background:none;
@@ -150,7 +151,8 @@ textarea{min-height:76px;resize:vertical;font-family:var(--mono);font-size:13px}
 .t-title{display:block;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .t-meta{display:block;font-size:12px;color:var(--faint);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .t-customer,.t-owner{display:flex;align-items:center;gap:7px;font-size:13px;color:var(--muted);
-  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  white-space:nowrap;overflow:hidden;min-width:0}
+.t-owner-name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
 .mini-avatar{width:20px;height:20px;border-radius:50%;background:var(--surface-2);
   border:1px solid var(--border-strong);display:inline-flex;align-items:center;justify-content:center;
   font-size:9.5px;font-weight:600;color:var(--muted);flex:0 0 20px}
@@ -166,8 +168,9 @@ textarea{min-height:76px;resize:vertical;font-family:var(--mono);font-size:13px}
 .mood-happy::before{background:var(--ok)}
 .mood-neutral::before{background:#c9a227}
 .mood-frustrated::before{background:var(--danger)}
-.sla-clock{font-family:var(--mono);font-size:12.5px;font-variant-numeric:tabular-nums;
-  color:var(--muted);white-space:nowrap}
+.t-sla-cell{min-width:0;overflow:hidden}
+.sla-clock{display:block;font-family:var(--mono);font-size:12.5px;font-variant-numeric:tabular-nums;
+  color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .sla-clock.ok{color:var(--ok)}
 .sla-clock.warn,.sla-clock.amber{color:var(--warn)}
 .sla-clock.danger,.sla-clock.breached,.sla-clock.red{color:var(--danger);font-weight:600}
@@ -245,6 +248,31 @@ footer{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;
 .tour-nav{display:flex;gap:8px}
 .tour-highlight{outline:2px solid var(--accent);outline-offset:2px;border-radius:var(--radius)}
 
+/* shortcuts help + SLA toasts */
+.help-overlay{position:fixed;inset:0;background:rgba(20,20,18,.45);display:flex;
+  align-items:center;justify-content:center;padding:20px;z-index:60}
+.help-overlay[hidden]{display:none}
+.help-card{background:var(--surface);border:1px solid var(--border-strong);border-radius:8px;
+  box-shadow:0 8px 28px rgba(0,0,0,.18);max-width:420px;width:100%;padding:16px 18px 12px}
+.help-card h2{font-size:15px;margin-bottom:8px}
+.help-list{margin:0 0 6px}
+.help-list>div{display:flex;align-items:center;gap:10px;padding:5px 0;
+  border-bottom:1px solid var(--border)}
+.help-list>div:last-child{border-bottom:0}
+.help-list dt{flex:0 0 92px}
+.help-list dd{margin:0;color:var(--muted);font-size:13px}
+.toast-region{position:fixed;right:16px;bottom:16px;z-index:70;display:flex;
+  flex-direction:column;gap:8px;max-width:min(340px,calc(100vw - 32px))}
+.toast{display:flex;align-items:center;gap:10px;background:var(--surface);
+  border:1px solid var(--border-strong);border-left:3px solid var(--warn);
+  border-radius:var(--radius);box-shadow:0 4px 16px rgba(0,0,0,.14);
+  padding:9px 10px 9px 12px;font-size:13px}
+.toast-breached{border-left-color:var(--danger)}
+.toast-text{flex:1;min-width:0}
+.toast-close{flex:0 0 auto;background:none;border:0;cursor:pointer;color:var(--muted);
+  font-size:15px;line-height:1;padding:2px 5px;border-radius:4px}
+.toast-close:hover{color:var(--ink);background:var(--hover)}
+
 /* print */
 #printSheet{display:none}
 @media print{
@@ -290,8 +318,8 @@ footer{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;
   .t-customer{grid-area:customer}
   .t-prio-cell{grid-area:prio;text-align:right}
   .t-mood-cell{grid-area:mood;text-align:right}
-  .t-sla-cell{grid-area:sla}
-  .t-owner{grid-area:owner;justify-content:flex-end}
+  .t-sla-cell{grid-area:sla;min-width:0}
+  .t-owner{grid-area:owner;justify-content:flex-end;max-width:42vw}
   .stats-strip{margin:12px 12px 0}
   .content{padding:12px}
   .stat-card{padding:8px 12px}

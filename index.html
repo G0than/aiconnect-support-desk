@@ -8,7 +8,7 @@
     <meta property="og:title" content="SupportDesk — L1 ticket queue" />
     <meta property="og:description" content="L1 ticket triage, SLA tracking, reply macros and escalation notes. Demo data." />
     <meta property="og:type" content="website" />
-    <meta property="og:image" content="https://g0than.github.io/aiconnect-support-desk/docs/preview.svg" />
+    <meta property="og:image" content="https://g0than.github.io/aiconnect-support-desk/docs/screenshot.png" />
     <meta name="theme-color" content="#0f766e" />
     <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22><rect width=%2232%22 height=%2232%22 rx=%226%22 fill=%22%230f766e%22/><text x=%2216%22 y=%2221%22 font-family=%22sans-serif%22 font-size=%2213%22 font-weight=%22600%22 fill=%22white%22 text-anchor=%22middle%22>SD</text></svg>" />
     <script
@@ -74,10 +74,11 @@
           </div>
           <div class="search-row">
             <label class="sr-only" for="ticketSearch">Search tickets</label>
-            <input type="search" id="ticketSearch" placeholder="Search tickets" autocomplete="off" />
+            <input type="search" id="ticketSearch" placeholder="Search tickets" autocomplete="off" aria-keyshortcuts="/" />
             <kbd class="kbd" title="Press / anywhere to jump to search">/</kbd>
           </div>
           <button type="button" class="btn" id="tourBtn" data-i18n="tourBtn">Take the tour</button>
+          <button type="button" class="btn" id="shortcutsBtn" aria-keyshortcuts="?" title="Keyboard shortcuts (?)"><span data-i18n="shortcutsBtn">Shortcuts</span> <kbd class="kbd">?</kbd></button>
         </header>
 
         <div class="stats-strip" id="statsStrip" aria-label="Queue statistics"></div>
@@ -255,7 +256,7 @@
         </div>
 
         <footer>
-          <span>Press <kbd class="kbd">/</kbd> to search tickets · Built by Gautam Bhardwaj with @tensorpass/aiconnect-elements · Demo data only</span>
+          <span>Press <kbd class="kbd">/</kbd> to search · <kbd class="kbd">j</kbd>/<kbd class="kbd">k</kbd> move · <kbd class="kbd">e</kbd> escalate · <kbd class="kbd">?</kbd> shortcuts · Built by Gautam Bhardwaj with @tensorpass/aiconnect-elements · Demo data only</span>
           <span>
             <a href="https://github.com/tensorpass/aiconnect" target="_blank" rel="noreferrer">AI Connect on GitHub</a>
             ·
@@ -280,6 +281,22 @@
         </div>
       </div>
     </div>
+    <div class="help-overlay" id="helpOverlay" hidden>
+      <div class="help-card" role="dialog" aria-modal="true" aria-labelledby="helpTitle">
+        <h2 id="helpTitle" data-i18n="shortcutsTitle">Keyboard shortcuts</h2>
+        <dl class="help-list">
+          <div><dt><kbd class="kbd">j</kbd> / <kbd class="kbd">k</kbd></dt><dd data-i18n="scMove">Move between tickets in the queue</dd></div>
+          <div><dt><kbd class="kbd">Enter</kbd> / <kbd class="kbd">e</kbd></dt><dd data-i18n="scEscalate">Open the selected ticket in the escalation formatter</dd></div>
+          <div><dt><kbd class="kbd">/</kbd></dt><dd data-i18n="scSearch">Jump to ticket search</dd></div>
+          <div><dt><kbd class="kbd">?</kbd></dt><dd data-i18n="scHelp">Show this shortcuts panel</dd></div>
+          <div><dt><kbd class="kbd">Esc</kbd></dt><dd data-i18n="scClose">Close panel / tour, or clear search</dd></div>
+        </dl>
+        <div class="panel-actions panel-actions-end">
+          <button type="button" class="btn btn-primary" id="helpCloseBtn" data-i18n="closeBtn">Close</button>
+        </div>
+      </div>
+    </div>
+    <div class="toast-region" id="toastRegion" aria-live="polite" aria-atomic="false"></div>
     <div id="printSheet" aria-hidden="true"></div>
 
     <script src="logic.js"></script>
