@@ -1,5 +1,17 @@
 # SupportDesk — Customer Support & Operations Hub
 
+**▶ Live demo:** https://g0than.github.io/aiconnect-support-desk/
+
+**Built by [Gautam Bhardwaj](https://github.com/G0than)** · SaaS Product Support · Salesforce CRM & SLA ticketing · Remote, India
+
+A work sample for a customer-support / operations role: L1 ticket triage, SLA awareness, clear customer communication, and structured escalation to engineering — built with `@tensorpass/aiconnect-elements`, with no build step and no backend. All ticket data is fictional demo data.
+
+**Related open-source work:** [Issue #810](https://github.com/tensorpass/aiconnect/issues/810) · [Pull request #811](https://github.com/tensorpass/aiconnect/pull/811)
+
+---
+
+# SupportDesk — Customer Support & Operations Hub
+
 A lightweight, static customer-support and L1 operations workbench built with **`@tensorpass/aiconnect-elements`** (`<aiconnect-chat>`). It includes a Three.js 3D workbench shell, a triage queue, SLA tooling, reply macros and an escalation formatter — with no build step and no backend.
 
 ## Why I Built This
